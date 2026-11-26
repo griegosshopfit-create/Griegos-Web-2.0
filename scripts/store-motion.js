@@ -43,7 +43,7 @@
   function updateMotion() {
     const stopped = paused || preference.matches;
     page.dataset.motion = stopped ? "paused" : "active";
-    toggle.hidden = preference.matches;
+    toggle.hidden = stopped;
     toggle.setAttribute("aria-pressed", String(paused));
     icon.textContent = paused ? "▶" : "Ⅱ";
     label.textContent = paused ? "Activar movimiento" : "Pausar movimiento";

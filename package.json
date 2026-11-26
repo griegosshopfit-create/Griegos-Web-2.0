@@ -1,0 +1,25 @@
+{
+  "name": "griegos-web-2",
+  "private": true,
+  "scripts": {
+    "build:cloudflare": "node scripts/build-cloudflare.cjs && vite build",
+    "dev:cloudflare": "node scripts/build-cloudflare.cjs && vite dev",
+    "test:static": "node scripts/audit-static-routes.cjs && node scripts/catalog-audit.cjs && node scripts/audit-odyssey-assets.cjs && node scripts/test-commercial-rules.cjs",
+    "test:launch": "node scripts/test-launch.mjs",
+    "test:launch-browser": "node scripts/test-launch-browser.cjs",
+    "test:http": "node scripts/check-local-routes.cjs",
+    "test:store": "node scripts/test-store-checkout.cjs",
+    "test:store-functional": "node scripts/test-store-functional.cjs",
+    "test:odyssey": "node scripts/test-odyssey-sport.cjs",
+    "test:calculators": "node scripts/test-odyssey-calculators.cjs",
+    "test:visual": "node scripts/test-visual.cjs",
+    "test:export": "node scripts/test-public-export.cjs",
+    "test": "npm run test:static && npm run test:http && npm run test:store && npm run test:store-functional && npm run test:odyssey && npm run test:calculators"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.5",
+    "cf": "^1.0.0-rc.6",
+    "playwright": "^1.65.1",
+    "vite": "^8.4.0"
+  }
+}

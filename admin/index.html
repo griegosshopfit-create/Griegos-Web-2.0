@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GRIEGOS · Catálogo</title><link rel="stylesheet" href="/admin/launch.css"><script src="/admin/launch.js" defer></script></head><body>
+<header><div><strong>GRIEGOS</strong><span>Centro de control</span></div><a href="/store/">Ver tienda ↗</a></header>
+<main><section class="intro"><h1>Catálogo</h1><p>Los 64 productos importados son borradores. Revisa precio, imagen, disponibilidad y existencias antes de aprobar y publicar cada ficha.</p><div id="summary" role="status"></div></section>
+<div class="layout"><section class="list"><div class="list-head"><h2>Productos</h2><input id="search" type="search" placeholder="Buscar nombre o ID" aria-label="Buscar productos"><button id="new" type="button">Nuevo producto</button></div><div id="products" aria-live="polite">Cargando…</div></section>
+<section class="editor"><h2 id="editor-title">Selecciona una ficha</h2><p id="message" role="status"></p><form id="form" hidden>
+<label>ID <input name="id" required pattern="[a-z0-9][a-z0-9-]{2,99}" maxlength="100"></label>
+<label>Nombre <input name="name" required maxlength="160"></label>
+<div class="two"><label>Categoría <select name="category"><option value="suplementos">Suplementos</option><option value="accesorios">Accesorios</option><option value="ropa-deportiva">Ropa deportiva</option></select></label><label>Marca <input name="brand" maxlength="100"></label></div>
+<label>Subcategoría <select name="subcategory"></select></label>
+<label>Descripción <textarea name="description" maxlength="1200" rows="3"></textarea></label>
+<label>Imagen existente (WebP) <input name="image" list="image-options" required placeholder="../assets/products/..."><datalist id="image-options"></datalist></label><img id="image-preview" alt="Vista previa de la ficha" width="180" height="180" hidden>
+<div class="two"><label>Precio base USD <input name="basePrice" type="number" min="0" max="100000" step="0.01" required></label><label>Precio de oferta USD <input name="salePrice" type="number" min="0" max="100000" step="0.01"></label></div>
+<div class="two"><label>Oferta desde <input name="saleStart" type="date"></label><label>Oferta hasta <input name="saleEnd" type="date"></label></div>
+<label>Texto de oferta <input name="offerText" maxlength="120"></label>
+<div class="two"><label>Unidades GSF 1 <input name="stockGsf1" type="number" min="0" max="100000" step="1" placeholder="Sin confirmar"></label><label>Unidades GSF 2 <input name="stockGsf2" type="number" min="0" max="100000" step="1" placeholder="Sin confirmar"></label></div>
+<label>Disponibilidad <select name="availability"><option value="por_confirmar">Por confirmar</option><option value="disponible">Disponible</option><option value="agotado">Agotado</option></select></label>
+<div class="two"><label>Etiqueta <input name="badge" maxlength="36"></label><label class="check"><input name="featured" type="checkbox"> Destacado</label></div>
+<label class="check approval"><input name="approved" type="checkbox"> Confirmo que imagen, precio y datos comerciales fueron revisados</label>
+<div class="actions"><button type="submit">Guardar borrador</button><button id="publish" type="button">Publicar ficha</button><button id="withdraw" type="button">Retirar de tienda</button></div>
+</form></section></div></main></body></html>

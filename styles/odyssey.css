@@ -247,7 +247,7 @@
       rgba(3,7,12,.44) 70%,
       rgba(3,7,12,.36)
     ),
-    url("../assets/banners/portada.hero.png")
+    url("../assets/banners/Training%20journal%20beneath%20antique%20gold%20uprights-1.webp")
       center 40% / cover no-repeat;
   isolation: isolate;
   overflow: hidden;
@@ -1090,7 +1090,7 @@
         rgba(5,8,14,.84) 45%,
         rgba(5,8,14,.34) 100%
       ),
-      url("../assets/banners/portada.hero.png");
+      url("../assets/banners/Open%20notebook%20and%20dumbbells%20in%20empty%20gym-2.webp");
   }
 
   .ody-hero-inner {

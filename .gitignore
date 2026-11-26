@@ -1,0 +1,9 @@
+/node_modules/
+/tmp/npm-cache/
+/tmp/
+/site-public/
+/.cloudflare/
+/.local-config/
+/.playwright-browsers/
+/debug.log
+__pycache__/

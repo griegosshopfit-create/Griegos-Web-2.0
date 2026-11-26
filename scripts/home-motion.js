@@ -58,7 +58,7 @@
   function updateMotion() {
     const stopped = paused || preference.matches;
     page.dataset.homeMotion = stopped ? "paused" : "active";
-    toggle.hidden = preference.matches;
+    toggle.hidden = stopped;
     toggle.setAttribute("aria-pressed", String(paused));
     const text = paused ? "Activar movimiento" : "Pausar movimiento";
     toggle.setAttribute("aria-label", text);
@@ -101,6 +101,19 @@
   preference.addEventListener("change", updateMotion);
 
   if ("ResizeObserver" in window) new ResizeObserver(measure).observe(portal);
+  if ("IntersectionObserver" in window && !preference.matches) {
+    const gateways = page.querySelectorAll(".home-gateway");
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          reveal.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.1 });
+    page.dataset.gatewayReveal = "on";
+    gateways.forEach(gateway => reveal.observe(gateway));
+  }
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(entries => {
       visible = entries[0].isIntersecting;

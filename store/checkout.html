@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10141a"><title>Finalizar pedido | GRIEGOS Store</title><link rel="icon" href="../assets/brand/griegos-favicon.png"><link rel="stylesheet" href="../styles/checkout.css"></head>
+<body data-checkout>
+<header><a href="../index.html" aria-label="Inicio GRIEGOS"><img src="../assets/brand/griegos-firma-horizontal-blanco.png" width="1812" height="272" alt="GRIEGOS"></a><a href="index.html#tienda">← Volver a Store</a></header>
+<main><p class="kicker">GRIEGOS STORE</p><h1>Finalizar pedido</h1>
+<p class="hint">Esta es una solicitud por WhatsApp. GRIEGOS confirmará la disponibilidad, el pago y la entrega antes de aceptar el pedido.</p>
+<p class="hint">Puedes continuar como invitado. <a href="../cuenta/">Entrar o crear una cuenta</a> es opcional.</p>
+<p id="empty" hidden>Tu carrito está vacío. <a href="index.html#tienda">Ver productos</a></p>
+<noscript>Activa JavaScript para preparar el pedido.</noscript>
+<div class="layout" id="order-layout" hidden>
+<form id="order-form"><h2>Datos de entrega</h2>
+<label for="buyer">Tu nombre</label><input id="buyer" autocomplete="given-name" maxlength="65" required>
+<fieldset><legend>¿Cómo lo recibes?</legend><div class="modes"><label><input name="mode" type="radio" value="delivery" checked> A domicilio</label><label><input name="mode" type="radio" value="pickup"> En sede</label></div></fieldset>
+<div id="delivery-fields"><label for="destination">Municipio o zona de entrega</label><select id="destination" required><option value="">Selecciona tu zona</option></select>
+<label for="address">Dirección de entrega</label><input id="address" autocomplete="street-address" placeholder="Calle, número y entrecalles" maxlength="180" required></div>
+<div id="pickup-fields" hidden><label for="branch">Sede de recogida</label><select id="branch"><option value="">Selecciona una sede</option></select><p class="hint">Coordinamos la hora por WhatsApp.</p></div>
+<label for="payment">Método de pago</label><select id="payment" required><option value="">Selecciona cómo pagar</option></select>
+<p class="hint" id="currency-note">Precios en USD. La tasa de cambio se acuerda por WhatsApp cuando corresponde.</p>
+<button type="submit">Continuar en WhatsApp <span aria-hidden="true">↗</span></button>
+<p class="hint">Se abrirá el resumen para que puedas revisarlo y enviarlo a GRIEGOS.</p><a id="prepared" hidden target="_blank" rel="noopener noreferrer">Abrir de nuevo el pedido preparado</a></form>
+<aside aria-label="Resumen del pedido"><p class="kicker">TU PEDIDO</p><h2>Resumen</h2><ul id="lines"></ul><dl aria-live="polite"><div><dt>Productos</dt><dd id="sub"></dd></div><div id="discount-row" hidden><dt>Descuento</dt><dd id="discount"></dd></div><div><dt>Mensajería estimada</dt><dd id="ship"></dd></div><div class="total"><dt>Total estimado</dt><dd id="total"></dd></div></dl></aside></div></main>
+<script src="../data/products.js"></script><script src="../scripts/config.js"></script><script src="../scripts/products.js"></script><script src="../scripts/calculators.js"></script><script src="../scripts/cart.js"></script><script src="../scripts/checkout.js"></script></body></html>

@@ -258,6 +258,7 @@
     border-color: var(--ody-gold);
     color: #fff4de;
   }
+  .ody-motion-toggle[hidden] { display: none; }
 
   .ody-motion-icon {
     min-width: 12px;
