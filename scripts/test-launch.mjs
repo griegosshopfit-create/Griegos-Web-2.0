@@ -29,6 +29,7 @@ const imagePaths=db.prepare('SELECT draft_json FROM products').all().map(row=>JS
 const env={DB:adapter,ASSETS:{fetch:request=>new URL(request.url).pathname==='/admin/images.json'?Response.json(imagePaths):new Response('asset')}};
 assert.equal(db.prepare('SELECT COUNT(*) n FROM products').get().n,64);
 assert.equal(db.prepare('SELECT COUNT(*) n FROM products WHERE published_json IS NOT NULL').get().n,0);
+assert.equal((await read(await authApi(request('/api/auth/me'),env))).body.registrationAvailable,false);
 assert.equal((await worker.fetch(request('/data/products.js'),env)).status,200);
 assert.match(await (await worker.fetch(request('/data/products.js'),env)).text(),/\[\]/);
 assert.equal((await worker.fetch(request('/admin/index.html'),env)).status,403);
@@ -69,6 +70,7 @@ assert.doesNotMatch(script,new RegExp(product.id));
 assert.equal(db.prepare('SELECT COUNT(*) n FROM product_audit').get().n,3);
 
 let sent=[];env.EMAIL_FROM='cuenta@griegos.invalid';env.EMAIL={send:async mail=>{sent.push(mail);return{messageId:'test'};}};
+assert.equal((await read(await authApi(request('/api/auth/me'),env))).body.registrationAvailable,true);
 let auth=await read(await authApi(request('/api/auth/register','POST',{name:'Cliente de prueba',email:'cliente@example.com',password:'una-contraseña-segura-2026'}),env));
 assert.equal(auth.status,200);
 assert.equal(sent.length,1);

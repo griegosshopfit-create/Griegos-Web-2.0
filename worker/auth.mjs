@@ -17,7 +17,7 @@ async function bodyOf(request){if(!request.headers.get('content-type')?.startsWi
 export async function authApi(request,env){
  const url=new URL(request.url),action=url.pathname.split('/').pop();
  if(!env.DB)return error('Cuentas no configuradas',503);
- if(request.method==='GET'&&action==='me'){const user=await session(env.DB,request);return json({user:user?{id:user.id,email:user.email,name:user.display_name}:null});}
+ if(request.method==='GET'&&action==='me'){const user=await session(env.DB,request);return json({user:user?{id:user.id,email:user.email,name:user.display_name}:null,registrationAvailable:Boolean(env.EMAIL&&env.EMAIL_FROM)});}
  if(request.method!=='POST')return error('Método no permitido',405);
  if(request.headers.get('Origin')!==url.origin)return error('Origen no autorizado',403);
  let data;try{data=await bodyOf(request);}catch{return error('Solicitud inválida',400);}
