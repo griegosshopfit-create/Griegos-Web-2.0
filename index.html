@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#090b0f">
-  <title>GRIEGOS | Store &amp; Academy</title>
-  <meta name="description" content="Dos caminos. Un mismo legado. Descubre GRIEGOS Store y GRIEGOS Academy: equipamiento, suplementos y conocimiento para entrenar con propósito.">
+  <title>GRIEGOS | Store &amp; Odyssey</title>
+  <meta name="description" content="Dos caminos. Un mismo legado. Descubre GRIEGOS Store y GRIEGOS Odyssey: equipamiento, suplementos y conocimiento para entrenar con propósito.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/griegos-favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="styles/main.css">
   <link rel="stylesheet" href="styles/home.css">
   <script src="scripts/home-motion.js" defer></script>
+  <script src="data/products.js" defer></script>
+  <script src="scripts/home-featured.js" defer></script>
   <link rel="stylesheet" href="styles/editorial.css">
 </head>
 <body class="home-page">
@@ -25,10 +27,10 @@
     </a>
     <nav class="home-navigation" aria-label="Principal">
       <a href="store/index.html">Store</a>
-      <a href="academy/index.html">Academy</a>
+      <a href="academy/index.html">Odyssey</a>
       <a href="nosotros/index.html">Nosotros</a>
       <a href="contacto/index.html">Contacto</a>
-      <a href="calificanos/index.html">Califícanos</a>
+
     </nav>
     <button class="home-motion-toggle" type="button" aria-label="Pausar movimiento" aria-pressed="false" hidden>
       <span class="home-motion-icon" aria-hidden="true">Ⅱ</span>
@@ -40,29 +42,29 @@
     <section class="home-portal" aria-labelledby="home-title">
       <div class="home-scene" aria-hidden="true">
         <picture class="home-scene-image">
-          <source media="(max-width: 760px), (orientation: portrait)" srcset="assets/banners/Blue-to-gold%20gym%20bench%20still%20life-2.png" width="941" height="1672">
-          <img src="assets/banners/Seamless%20gym%20still%20life%20panorama-1.png" alt="" width="1774" height="887" fetchpriority="high" decoding="async">
+          <source media="(max-width: 760px), (orientation: portrait)" srcset="assets/banners/Blue-to-gold%20gym%20bench%20still%20life-2.webp" width="941" height="1672">
+          <img src="assets/banners/Seamless%20gym%20still%20life%20panorama-1.webp" alt="" width="1774" height="887" fetchpriority="high" decoding="async">
         </picture>
       </div>
       <div class="home-portal-intro">
         <p>GRIEGOS FITNESS ECOSYSTEM</p>
         <h1 id="home-title">DOS CAMINOS. <span>UN MISMO LEGADO.</span></h1>
       </div>
-      <nav class="home-choices" aria-label="Elige tu camino: Store o Academy">
+      <nav class="home-choices" aria-label="Elige tu camino: Store u Odyssey">
         <a class="home-choice home-choice-store" href="store/index.html" aria-labelledby="home-store-title" aria-describedby="home-store-description">
           <div class="home-choice-content">
             <p class="home-choice-eyebrow">01 / EQUÍPATE</p>
             <h2 id="home-store-title"><span>GRIEGOS</span>STORE</h2>
             <p class="home-choice-description" id="home-store-description">Suplementos y accesorios para acompañar tu entrenamiento.</p>
-            <span class="home-choice-cta">Explorar Store <span aria-hidden="true">↗</span></span>
+            <span class="home-choice-cta">Explorar Store</span>
           </div>
         </a>
         <a class="home-choice home-choice-academy" href="academy/index.html" aria-labelledby="home-academy-title" aria-describedby="home-academy-description">
           <div class="home-choice-content">
             <p class="home-choice-eyebrow">02 / EVOLUCIONA</p>
-            <h2 id="home-academy-title"><span>GRIEGOS</span>ACADEMY</h2>
+            <h2 id="home-academy-title"><span>GRIEGOS</span>ODYSSEY</h2>
             <p class="home-choice-description" id="home-academy-description">Conocimiento y herramientas gratuitas para entrenar con propósito.</p>
-            <span class="home-choice-cta">Entrar a Academy <span aria-hidden="true">↗</span></span>
+            <span class="home-choice-cta">Entrar a Odyssey</span>
           </div>
         </a>
       </nav>
@@ -70,6 +72,69 @@
       <div class="home-portal-footer">
         <p>FUERZA. CULTURA. LEGADO.</p>
         <a href="#esencia">CONOCE GRIEGOS <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <div class="home-trust" aria-label="Cómo funciona GRIEGOS"><span>Recursos educativos abiertos</span><span>Pedidos por solicitud de WhatsApp</span><span>Disponibilidad por confirmar</span></div>
+
+<section class="home-gateways" aria-labelledby="home-gateways-title">
+      <div class="home-section-heading">
+        <p class="home-eyebrow">EXPLORA GRIEGOS</p>
+        <h2 id="home-gateways-title">ELIGE TU SIGUIENTE PASO.</h2>
+        <p>Productos para consultar y recursos gratuitos para aprender. Entra directamente al área que necesitas.</p>
+      </div>
+      <div class="home-gateway-grid">
+        <div class="home-gateway-column" aria-labelledby="home-store-routes">
+          <h3 class="home-gateway-group-title" id="home-store-routes"><span>01 / EQUÍPATE</span>GRIEGOS STORE</h3>
+          <a class="home-gateway home-gateway-store home-gateway-supplements" href="store/index.html?category=suplementos#tienda">
+            <picture class="home-gateway-media"><source media="(max-width: 767px)" srcset="assets/portals/store/suplementos-mobile.webp"><img class="home-gateway-image" src="assets/portals/store/suplementos-desktop.webp" alt="" loading="lazy" decoding="async" width="1200" height="800"></picture>
+            <span class="home-gateway-badge" aria-hidden="true"><span class="home-gateway-icon"></span></span>
+            <span class="home-gateway-copy"><span class="home-gateway-title"><strong>SUPLEMENTOS</strong><span class="home-gateway-slashes" aria-hidden="true">///</span></span><span class="home-gateway-description">Creatinas, proteínas y vitaminas para tu rendimiento.</span><span class="home-gateway-cta">EXPLORAR</span></span>
+          </a>
+          <a class="home-gateway home-gateway-store home-gateway-accessories" href="store/index.html?category=accesorios#tienda">
+            <picture class="home-gateway-media"><source media="(max-width: 767px)" srcset="assets/portals/store/accesorios-mobile.webp"><img class="home-gateway-image" src="assets/portals/store/accesorios-desktop.webp" alt="" loading="lazy" decoding="async" width="1200" height="800"></picture>
+            <span class="home-gateway-badge" aria-hidden="true"><span class="home-gateway-icon"></span></span>
+            <span class="home-gateway-copy"><span class="home-gateway-title"><strong>ACCESORIOS</strong><span class="home-gateway-slashes" aria-hidden="true">///</span></span><span class="home-gateway-description">Equipo para acompañar tu entrenamiento.</span><span class="home-gateway-cta">EXPLORAR</span></span>
+          </a>
+          <a class="home-gateway home-gateway-store home-gateway-clothing" href="store/index.html?category=ropa-deportiva#tienda">
+            <picture class="home-gateway-media"><source media="(max-width: 767px)" srcset="assets/portals/store/ropa-deportiva-mobile.webp"><img class="home-gateway-image" src="assets/portals/store/ropa-deportiva-desktop.webp" alt="" loading="lazy" decoding="async" width="1200" height="800"></picture>
+            <span class="home-gateway-badge" aria-hidden="true"><span class="home-gateway-icon"></span></span>
+            <span class="home-gateway-copy"><span class="home-gateway-title"><strong>ROPA DEPORTIVA</strong><span class="home-gateway-slashes" aria-hidden="true">///</span></span><span class="home-gateway-description">Categoría preparada, aún sin productos publicados.</span><span class="home-gateway-cta">PRÓXIMAMENTE</span></span>
+          </a>
+        </div>
+        <div class="home-gateway-column home-gateway-column-odyssey" aria-labelledby="home-odyssey-routes">
+          <h3 class="home-gateway-group-title" id="home-odyssey-routes"><span>02 / EVOLUCIONA</span>GRIEGOS ODYSSEY</h3>
+          <a class="home-gateway home-gateway-odyssey home-gateway-training" href="pages/odyssey/entrenamientos.html">
+            <picture class="home-gateway-media"><img class="home-gateway-image" src="assets/portals/odyssey/training.webp" alt="" loading="lazy" decoding="async" width="478" height="255"></picture>
+            <span class="home-gateway-badge" aria-hidden="true"><span class="home-gateway-icon"></span></span>
+            <span class="home-gateway-copy"><span class="home-gateway-title"><strong>TRAINING</strong><span class="home-gateway-slashes" aria-hidden="true">///</span></span><span class="home-gateway-description">Programas gratuitos con estructura y progresión.</span><span class="home-gateway-cta">VER PROGRAMAS</span></span>
+          </a>
+          <a class="home-gateway home-gateway-odyssey home-gateway-nutrition" href="pages/odyssey/nutricion.html">
+            <picture class="home-gateway-media"><img class="home-gateway-image" src="assets/portals/odyssey/nutrition.webp" alt="" loading="lazy" decoding="async" width="478" height="255"></picture>
+            <span class="home-gateway-badge" aria-hidden="true"><span class="home-gateway-icon"></span></span>
+            <span class="home-gateway-copy"><span class="home-gateway-title"><strong>NUTRITION</strong><span class="home-gateway-slashes" aria-hidden="true">///</span></span><span class="home-gateway-description">Guías gratuitas para comer mejor.</span><span class="home-gateway-cta">VER GUÍAS</span></span>
+          </a>
+          <a class="home-gateway home-gateway-odyssey home-gateway-academy" href="pages/odyssey/academy.html">
+            <picture class="home-gateway-media"><img class="home-gateway-image" src="assets/portals/odyssey/academy.webp" alt="" loading="lazy" decoding="async" width="478" height="255"></picture>
+            <span class="home-gateway-badge" aria-hidden="true"><span class="home-gateway-icon"></span></span>
+            <span class="home-gateway-copy"><span class="home-gateway-title"><strong>ACADEMY</strong><span class="home-gateway-slashes" aria-hidden="true">///</span></span><span class="home-gateway-description">Recursos abiertos para aprender y mejorar.</span><span class="home-gateway-cta">ENTRAR</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-featured" id="destacados" aria-labelledby="home-featured-title">
+      <div class="home-section-heading"><p class="home-eyebrow">GRIEGOS STORE</p><h2 id="home-featured-title">REFERENCIAS DESTACADAS.</h2><p>Explora productos del catálogo. GRIEGOS confirmará su disponibilidad antes de aceptar el pedido.</p></div>
+      <div id="home-featured-grid" class="home-featured-grid"></div><p><a href="store/index.html#tienda">Ver catálogo completo</a></p>
+      <noscript><a href="store/index.html#tienda">Explorar el catálogo</a></noscript>
+    </section>
+
+    <section class="home-next-steps" aria-labelledby="home-next-steps-title">
+      <div class="home-section-heading"><p class="home-eyebrow">HERRAMIENTAS Y COMPRA</p><h2 id="home-next-steps-title">AVANZA CON CLARIDAD.</h2></div>
+      <div class="home-next-grid">
+        <article><h3>FITNESS HUB</h3><p>Explora calculadoras gratuitas, sus fórmulas y sus límites.</p><a href="pages/odyssey/calculadoras.html">Abrir calculadoras</a></article>
+        <article><h3>CÓMO COMPRAR</h3><ol><li>Elige productos y cantidades.</li><li>Revisa entrega y método de pago.</li><li>Envía tu solicitud por WhatsApp.</li></ol><p>GRIEGOS confirma disponibilidad, pago y entrega antes de aceptar el pedido.</p><a href="store/index.html#tienda">Empezar en Store</a></article>
+        <article><h3>INFORMACIÓN COMERCIAL</h3><p>Consulta el borrador de pagos, entregas y recogidas. Confirma las condiciones vigentes con GRIEGOS antes de comprar.</p><a href="informacion/index.html">Ver información para revisión</a></article>
       </div>
     </section>
 
@@ -84,17 +149,18 @@
           <p class="home-eyebrow">01 / GRIEGOS STORE</p>
           <h3>LO QUE ACOMPAÑA TU ESFUERZO.</h3>
           <p>Suplementos y accesorios. Consulta disponibilidad y coordina tu pedido directamente en La Habana.</p>
-          <a href="store/index.html">Explorar catálogo <span aria-hidden="true">↗</span></a>
+          <a href="store/index.html">Explorar catálogo</a>
         </article>
         <article class="home-path home-path-academy">
-          <p class="home-eyebrow">02 / GRIEGOS ACADEMY</p>
+          <p class="home-eyebrow">02 / GRIEGOS ODYSSEY</p>
           <h3>EL MÉTODO DETRÁS DEL PROGRESO.</h3>
           <p>ODYSSEY: conocimiento, disciplina y evolución. Calculadoras, programas y recursos gratuitos para entrenar con estructura.</p>
-          <a href="academy/index.html">Comenzar a aprender <span aria-hidden="true">↗</span></a>
+          <a href="academy/index.html">Comenzar a aprender</a>
         </article>
       </div>
-      <a class="home-contact" href="contacto/index.html">Hablemos de tu próximo paso <span aria-hidden="true">↗</span></a>
+      <a class="home-contact" href="contacto/index.html">Hablemos de tu próximo paso</a>
     </section>
+    <section class="home-faq" aria-labelledby="home-faq-title"><div class="home-section-heading"><p class="home-eyebrow">PREGUNTAS FRECUENTES</p><h2 id="home-faq-title">ANTES DE EMPEZAR.</h2></div><details><summary>¿Enviar la solicitud por WhatsApp confirma la compra?</summary><p>No. GRIEGOS debe confirmar disponibilidad, pago y entrega antes de aceptar el pedido.</p></details><details><summary>¿Es necesario comprar para usar Odyssey?</summary><p>No. Las calculadoras, programas y recursos educativos son de acceso abierto. Comprar es opcional.</p></details><details><summary>¿Puedo consultar disponibilidad por sede?</summary><p>Sí, indícalo en tu solicitud. La disponibilidad de cada sede requiere confirmación de GRIEGOS.</p></details></section>
   </main>
 
   <footer class="home-footer">

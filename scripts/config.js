@@ -56,40 +56,12 @@
     /* MÉTODOS DE PAGO */
 
     paymentMethods: [
-      {
-        id: "cup-cash",
-        name: "Efectivo en CUP",
-        currency: "CUP",
-        requiresExchangeRate: true,
-        exchangeRateKey: "usdToCupCash"
-      },
-      {
-        id: "cup-transfer",
-        name: "Transferencia en CUP",
-        currency: "CUP",
-        requiresExchangeRate: true,
-        exchangeRateKey: "usdToCupTransfer"
-      },
-      {
-        id: "usdt",
-        name: "USDT",
-        currency: "USDT",
-        requiresExchangeRate: true,
-        exchangeRateKey: "usdToUsdt"
-      },
-      {
-        id: "zelle",
-        name: "Zelle",
-        currency: "USD",
-        requiresExchangeRate: false
-      },
-      {
-        id: "eur",
-        name: "EUR",
-        currency: "EUR",
-        requiresExchangeRate: true,
-        exchangeRateKey: "usdToEur"
-      }
+      { id: "usd", name: "USD · efectivo", currency: "USD" },
+      { id: "cup-cash", name: "CUP · efectivo", currency: "CUP", exchangeRateKey: "usdToCupCash" },
+      { id: "cup-transfer", name: "CUPT · transferencia", currency: "CUP", exchangeRateKey: "usdToCupTransfer" },
+      { id: "eur", name: "EURO", currency: "EUR", exchangeRateKey: "usdToEur" },
+      { id: "zelle", name: "ZELLE", currency: "USD" },
+      { id: "usdt", name: "USDT", currency: "USDT", exchangeRateKey: "usdToUsdt" }
     ],
 
     /* TASAS DE CAMBIO */
@@ -170,10 +142,9 @@
 
             { zone: "Regla", price: 3.75 },
 
-            {
-              zone: "Virgen del Camino, San Miguel y Cotorro",
-              price: 5.00
-            }
+            { zone: "Virgen del Camino", price: 5.00 },
+            { zone: "San Miguel", price: 5.00 },
+            { zone: "Cotorro", price: 5.00 }
 
           ],
 
@@ -209,10 +180,9 @@
 
             { zone: "Santo Suárez", price: 3.00 },
 
-            {
-              zone: "Luyanó, Lawton y Víbora",
-              price: 3.75
-            },
+            { zone: "Luyanó", price: 3.75 },
+            { zone: "Lawton", price: 3.75 },
+            { zone: "Víbora", price: 3.75 },
 
             { zone: "Habana Vieja", price: 3.50 },
 
@@ -281,7 +251,7 @@
         "Las recogidas en las sedes se coordinan previamente mediante cita y dependen de la disponibilidad del pedido.",
 
       paymentNotice:
-        "Los importes finales y las tasas de cambio se confirman antes de completar el pedido.",
+        "Los precios se muestran en USD. Elige USD, CUP, CUPT, EURO, ZELLE o USDT; la tasa aplicable se confirma por WhatsApp.",
 
       freeDeliveryNotice:
         "Los pedidos superiores a 100 USD pueden optar por entrega gratuita, sujeto a las condiciones comerciales vigentes y confirmación.",

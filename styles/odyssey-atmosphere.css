@@ -1,15 +1,15 @@
 /* Odyssey's charcoal and antique gold scene. Screen styles leave PDF output intact. */
 @media screen {
   .ody-body {
-    --ody-gold: #e4bf80;
-    --ody-muted: #bfb7a9;
-    --ody-border: #504536;
+    --ody-gold: #c9a66b;
+    --ody-muted: #c6c0b6;
+    --ody-border: #514b43;
     --ody-drift: 0px;
     --ody-hero-shift: 0px;
     --ody-silver: #bfb7a9;
     isolation: isolate;
-    background: radial-gradient(ellipse at 80% 10%, #30271a, #100f0d 65%);
-    color: #f5f1e9;
+    background: radial-gradient(ellipse at 80% 10%, #2b2925, #101112 65%);
+    color: #f0ece3;
   }
 
   .ody-body ::selection {
@@ -28,7 +28,7 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    background: linear-gradient(145deg, #1b1812, #100f0d 58%, #211c13);
+    background: linear-gradient(145deg, #1b1c1d, #101112 58%, #252422);
   }
 
   .ody-atmosphere::after {
@@ -42,15 +42,15 @@
     position: absolute;
     inset: -16%;
     background:
-      radial-gradient(ellipse at 90% 10%, rgb(193 135 54 / 0.2), transparent 48%),
-      radial-gradient(ellipse at 8% 75%, rgb(149 111 52 / 0.15), transparent 50%);
+      radial-gradient(ellipse at 90% 10%, rgb(201 166 107 / 0.12), transparent 48%),
+      radial-gradient(ellipse at 8% 75%, rgb(201 166 107 / 0.08), transparent 50%);
     transform: translate3d(0, calc(var(--ody-drift) * -1), 0);
   }
 
   .ody-atmosphere-light {
     position: absolute;
     inset: -18%;
-    background: repeating-linear-gradient(122deg, transparent 0 175px, rgb(232 200 144 / 0.035) 175px 250px, transparent 250px 280px);
+    background: none;
     transform: translate3d(0, var(--ody-drift), 0);
   }
 
@@ -58,7 +58,7 @@
     position: absolute;
     inset: -8%;
     content: "";
-    background: linear-gradient(122deg, transparent 25%, rgb(228 191 128 / 0.07) 46%, transparent 66%);
+    background: none;
   }
 
   .ody-body[data-ody-motion="active"] .ody-atmosphere-light::after {
@@ -258,6 +258,7 @@
     border-color: var(--ody-gold);
     color: #fff4de;
   }
+  .ody-motion-toggle[hidden] { display: none; }
 
   .ody-motion-icon {
     min-width: 12px;
@@ -269,13 +270,13 @@
   .ody-body .ody-two-feature article,
   .ody-body .ody-program-card {
     border-color: var(--ody-border);
-    background: linear-gradient(145deg, rgb(48 40 28 / 0.88), rgb(24 22 17 / 0.86));
+    background: linear-gradient(145deg, rgb(37 36 34 / 0.92), rgb(20 21 22 / 0.9));
     box-shadow: 0 14px 32px rgb(0 0 0 / 0.14);
   }
 
   .ody-body .ody-module:hover {
     border-color: #b89358;
-    background: linear-gradient(145deg, rgb(75 56 29 / 0.9), rgb(26 23 17 / 0.9));
+    background: linear-gradient(145deg, rgb(52 48 42 / 0.94), rgb(24 24 23 / 0.92));
   }
 
   .ody-body .ody-module-number {

@@ -21,6 +21,8 @@
 
     clearFilters: "#clear-catalog-filters",
 
+    showMore: "#show-more-products",
+
     categoryButtons: "[data-category]"
 
   };
@@ -36,6 +38,8 @@
     search: "",
 
     sort: "featured",
+
+    visibleCount: 12,
 
     initialized: false
 
@@ -143,17 +147,10 @@
 
   function isAvailable(product) {
 
-    if (!product || product.available === false || product.status?.startsWith("pending")) {
-      return false;
-    }
-
-    if (!Number.isSafeInteger(product.stock) || product.stock <= 0) {
-
-      return false;
-
-    }
-
-    return getProductPrice(product) !== null;
+    // Compatibilidad con el carrito: significa que puede solicitarse,
+    // no que exista inventario confirmado.
+    return getProductPrice(product) !== null &&
+      !["agotado", "proximamente"].includes(product?.availability);
 
   }
 
@@ -223,7 +220,7 @@
         console.warn(`GRIEGOS STORE: subcategoría inválida en ${id}.`);
         return false;
       }
-      return !product.status?.startsWith("pending");
+      return true;
 
     });
 
@@ -337,7 +334,8 @@
         products.sort((a, b) =>
 
           Number(Boolean(b.featured)) -
-          Number(Boolean(a.featured))
+          Number(Boolean(a.featured)) ||
+          (a.featured ? 0 : a.subcategoryLabel.localeCompare(b.subcategoryLabel, "es") || a.name.localeCompare(b.name, "es"))
 
         );
 
@@ -370,6 +368,16 @@
     const price = formatPrice(product.price);
 
     const available = isAvailable(product);
+    const availability = product.availability;
+    const availabilityLabel = {
+      disponible: "Disponible",
+      ultimas_unidades: "Últimas unidades",
+      consultar_disponibilidad: "Consultar disponibilidad",
+      agotado: "Agotado",
+      proximamente: "Próximamente",
+      por_confirmar: "Consultar disponibilidad"
+    }[availability] || "Consultar disponibilidad";
+    const actionLabel = available ? "Añadir a solicitud" : "No disponible";
 
     const badgeText =
       product.badge ||
@@ -415,21 +423,12 @@
               : ""
           }
 
-          ${imageMarkup}
-
-          ${
-            available
-              ? ""
-              : `
-                <span class="product-card__stock">
-                  Agotado
-                </span>
-              `
-          }
+          <a class="product-card__image-link" href="producto.html?id=${encodeURIComponent(product.id)}" aria-label="Abrir ficha de ${name}">${imageMarkup}</a>
 
         </div>
 
         <div class="product-card__content">
+          ${product.brand ? `<p class="product-card__brand">${escapeHTML(product.brand)}</p>` : ""}
 
           <p class="product-card__category">
 
@@ -444,7 +443,7 @@
 
           <h3 class="product-card__title">
 
-            ${name}
+            <a href="producto.html?id=${encodeURIComponent(product.id)}">${name}</a>
 
           </h3>
 
@@ -457,6 +456,8 @@
               `
               : ""
           }
+
+          <span class="product-card__stock product-card__stock--${availability === "disponible" ? "available" : availability === "agotado" ? "sold-out" : "pending"}">${availabilityLabel}</span>
 
           <div class="product-card__footer">
 
@@ -471,15 +472,14 @@
               type="button"
               data-add-to-cart="${id}"
               ${available ? "" : "disabled"}
-              aria-label="${available ? "Añadir al carrito" : "No disponible"}: ${name}"
+              aria-label="${actionLabel}: ${name}"
             >
 
-              ${available ? "Añadir al carrito" : "No disponible"}
+              ${actionLabel}
 
             </button>
 
           </div>
-
         </div>
 
       </article>
@@ -517,21 +517,38 @@
     if (status) {
       const category = getCategory(state.category);
       const sub = category?.subcategories?.find(item => item.id === state.subcategory);
-      const counts = getSubcategoryCounts(state.category, state.subcategory);
-      status.textContent = `${category?.name || "Todos los productos"}${sub ? " / " + sub.name : ""} · ${products.length} resultados. ` +
-        (counts.pending ? `${counts.pending} productos pendientes de precio o stock; no están a la venta. ` : "") +
-        (!products.length && !state.search && !counts.pending ? "No hay productos registrados en esta selección." : "");
+      status.textContent = [category?.name, sub?.name, products.length + " productos"].filter(Boolean).join(" · ");
     }
 
-    grid.innerHTML = products
+    const visibleProducts = products.slice(0, state.visibleCount);
+
+    grid.innerHTML = visibleProducts
       .map(createProductCard)
       .join("");
+
+    const showMore = document.querySelector(SELECTORS.showMore);
+    if (showMore) {
+      const remaining = Math.max(0, products.length - visibleProducts.length);
+      showMore.hidden = remaining === 0;
+      showMore.textContent = remaining
+        ? `Mostrar ${Math.min(12, remaining)} productos más`
+        : "";
+    }
 
     grid.setAttribute("aria-live", "polite");
 
     if (empty) {
 
       empty.hidden = products.length > 0;
+      const clothingEmpty = state.category === "ropa-deportiva" && !state.search;
+      const title = empty.querySelector("#catalog-empty-title");
+      const description = empty.querySelector("#catalog-empty-description");
+      if (title) title.textContent = clothingEmpty
+        ? "Ropa deportiva aún sin referencias publicadas"
+        : "No encontramos productos";
+      if (description) description.textContent = clothingEmpty
+        ? "Esta categoría está preparada. Consulta de nuevo cuando GRIEGOS publique productos reales."
+        : "Prueba con otra búsqueda o selecciona una categoría diferente.";
 
     }
 
@@ -579,6 +596,7 @@
       : nextCategory;
 
     state.subcategory = "all";
+    state.visibleCount = 12;
 
     document
       .querySelectorAll(SELECTORS.categoryButtons)
@@ -610,6 +628,7 @@
   function handleSearch(event) {
 
     state.search = event.target.value || "";
+    state.visibleCount = 12;
 
     render();
 
@@ -622,6 +641,7 @@
   function handleSort(event) {
 
     state.sort = event.target.value || "featured";
+    state.visibleCount = 12;
 
     render();
 
@@ -636,6 +656,7 @@
     state.search = "";
 
     state.sort = "featured";
+    state.visibleCount = 12;
 
     const search = document.querySelector(
       SELECTORS.search
@@ -667,11 +688,7 @@
     const matches = product => (categoryId === "all" || product.category === categoryId) &&
       (subcategoryId === "all" || product.subcategory === subcategoryId);
     const rows = state.products.filter(matches);
-    return {
-      available: rows.filter(isAvailable).length,
-      soldOut: rows.filter(product => !isAvailable(product)).length,
-      pending: (window.GRIEGOS_PENDING_PRODUCTS || []).filter(matches).length
-    };
+    return { total: rows.length };
   }
 
   function renderSubcategories() {
@@ -682,16 +699,16 @@
     if (container.hidden) { container.innerHTML = ""; return; }
     const chip = (id, label, suffix = "") => `<button type="button" class="subcategory-chip" data-subcategory="${escapeHTML(id)}" aria-pressed="${state.subcategory === id}">${escapeHTML(label)}${suffix ? `<span>${escapeHTML(suffix)}</span>` : ""}</button>`;
     container.innerHTML = chip("all", "Todos") + (category?.subcategories || [])
-      .filter(sub => { const c = getSubcategoryCounts(state.category, sub.id); return c.available + c.soldOut + c.pending > 0; })
+      .filter(sub => getSubcategoryCounts(state.category, sub.id).total > 0)
       .map(sub => {
         const c = getSubcategoryCounts(state.category, sub.id);
-        const summary = [c.available ? `${c.available} disponibles` : "", c.soldOut ? `${c.soldOut} agotados` : "", c.pending ? `${c.pending} pendientes` : ""].filter(Boolean).join(" · ");
-        return chip(sub.id, sub.name, summary);
+        return chip(sub.id, sub.name, `${c.total} productos`);
       }).join("");
   }
 
   function setSubcategory(id, sync = true) {
     state.subcategory = id === "all" || getCategory(state.category)?.subcategories?.some(sub => sub.id === id) ? id : "all";
+    state.visibleCount = 12;
     render();
     if (sync) syncURL();
   }
@@ -727,6 +744,10 @@
       if (button) { setSubcategory(button.dataset.subcategory); document.querySelector(`#subcategory-filters [data-subcategory="${state.subcategory}"]`)?.focus(); }
     });
     document.querySelector("#reset-catalog-filters")?.addEventListener("click", clearFilters);
+    document.querySelector(SELECTORS.showMore)?.addEventListener("click", () => {
+      state.visibleCount += 12;
+      render();
+    });
     window.addEventListener("popstate", applyURL);
 
     document
@@ -764,6 +785,8 @@
     state.initialized = true;
 
     state.products = getProductData();
+
+    if (!document.querySelector(SELECTORS.grid)) return;
 
     bindEvents();
 

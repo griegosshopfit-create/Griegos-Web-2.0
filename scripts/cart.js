@@ -142,13 +142,6 @@
 
   }
 
-  function getStockLimit(product) {
-    return Number.isSafeInteger(product?.stock)
-      ? Math.max(0, product.stock)
-      : 0;
-
-  }
-
   function getProductSnapshot(product, quantity) {
 
     return {
@@ -206,9 +199,10 @@
 
     try {
 
-      const raw = window.localStorage.getItem(
-        STORAGE_KEY
-      );
+      const transfer = document.body.hasAttribute("data-checkout")
+        ? new URLSearchParams(location.hash.slice(1)).get("items")
+        : null;
+      const raw = transfer || window.localStorage.getItem(STORAGE_KEY);
 
       if (!raw) {
 
@@ -245,50 +239,19 @@
 
         if (
           !product ||
-          !PRODUCTS.isAvailable?.(product) ||
-          getStockLimit(product) <= 0
+          !PRODUCTS.isAvailable?.(product)
         ) {
 
           return;
 
         }
 
-        const requestedQuantity = Math.max(
-
-          getMinimumQuantity(),
-
-          Math.floor(toNumber(saved.quantity, 1))
-
-        );
-
-        const quantity = Math.min(
-
-          requestedQuantity,
-
-          getStockLimit(product)
-
-        );
-
-        if (quantity < getMinimumQuantity()) {
-          return;
-        }
-
-        const existing = restored.find(
-          item => item.id === String(product.id)
-        );
-
+        const quantity = Number(saved.quantity);
+        if (!Number.isSafeInteger(quantity) || quantity < 1) return;
+        const existing = restored.find(item => item.id === String(product.id));
         if (existing) {
-
-          existing.quantity = Math.min(
-
-            existing.quantity + quantity,
-
-            getStockLimit(product)
-
-          );
-
+          if (Number.isSafeInteger(existing.quantity + quantity)) existing.quantity += quantity;
         } else {
-
           restored.push(
             getProductSnapshot(product, quantity)
           );
@@ -384,8 +347,7 @@
     }
 
     if (
-      !PRODUCTS.isAvailable?.(product) ||
-      getStockLimit(product) <= 0
+      !PRODUCTS.isAvailable?.(product)
     ) {
 
       announce(
@@ -401,15 +363,7 @@
     const nextQuantity =
       current ? current.quantity + 1 : getMinimumQuantity();
 
-    if (nextQuantity > getStockLimit(product)) {
-
-      announce(
-        "No hay más unidades disponibles de este producto."
-      );
-
-      return false;
-
-    }
+    if (!Number.isSafeInteger(nextQuantity)) return false;
 
     if (current) {
 
@@ -432,9 +386,9 @@
 
     render();
 
-    openCart();
-
-    announce("Producto añadido al carrito.");
+    announce(product.availability === "por_confirmar"
+      ? "Producto añadido. La disponibilidad se confirmará por WhatsApp."
+      : "Producto añadido al carrito.");
 
     return true;
 
@@ -450,16 +404,7 @@
 
     if (!item || !PRODUCTS.isAvailable?.(product)) return false;
 
-    if (
-      item.quantity + 1 >
-      getStockLimit(product)
-    ) {
-
-      announce("Has alcanzado el stock disponible.");
-
-      return false;
-
-    }
+    if (!Number.isSafeInteger(item.quantity + 1)) return false;
 
     item.quantity += 1;
 
@@ -746,7 +691,7 @@
                 class="quantity-control__button"
                 type="button"
                 data-cart-increase="${id}"
-                ${item.quantity >= getStockLimit(PRODUCTS.getById?.(item.id)) ? "disabled" : ""}
+
                 aria-label="Aumentar cantidad de ${name}"
               >
                 +
@@ -758,6 +703,7 @@
               class="cart-item__remove"
               type="button"
               data-cart-remove="${id}"
+              aria-label="Eliminar ${name} del carrito"
             >
               Eliminar
             </button>
@@ -1055,26 +1001,11 @@
 
     }
 
-    closeCart();
-
-    const section = document.querySelector(
-      SELECTORS.checkoutSection
-    );
-
-    if (!section) return;
-
-    section.hidden = false;
-
-    document.querySelector("#customer-name")?.focus({ preventScroll: true });
-
-    section.scrollIntoView({
-
-      behavior: "smooth",
-
-      block: "start"
-
-    });
-
+    const target = new URL("checkout.html", location.href);
+    if (location.protocol === "file:" || !saveCart()) {
+      target.hash = new URLSearchParams({ items: JSON.stringify(state.items.map(({id, quantity}) => ({id, quantity}))) });
+    }
+    location.assign(target.href);
   }
 
   function returnToCart() {
@@ -1098,6 +1029,7 @@
   function bindEvents() {
 
     document.querySelector("#cart-clear")?.addEventListener("click", () => {
+      if (!state.items.length || !window.confirm("¿Vaciar todo el carrito? Esta acción eliminará todos los productos de tu solicitud.")) return;
       clearCart();
       document.querySelector(SELECTORS.cartClose)?.focus();
       announce("Carrito vaciado.");
@@ -1228,6 +1160,13 @@
     bindEvents();
 
     render();
+
+    if (document.querySelector(SELECTORS.cartOverlay) && new URLSearchParams(location.search).get("cart") === "open") {
+      openCart();
+      const cleanURL = new URL(location.href);
+      cleanURL.searchParams.delete("cart");
+      history.replaceState(null, "", cleanURL);
+    }
 
   }
 

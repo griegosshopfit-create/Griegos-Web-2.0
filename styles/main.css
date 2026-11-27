@@ -63,6 +63,11 @@
 
   --transition-fast: 180ms ease;
   --transition-normal: 240ms ease;
+  --z-header: 10;
+  --z-drawer: 100;
+  --z-notice: 120;
+  --container-reading: 760px;
+  /* Media queries: 530, 690, 760, 1024px; CSS variables cannot set breakpoints. */
 }
 
 /* 2. RESET AND BASE */

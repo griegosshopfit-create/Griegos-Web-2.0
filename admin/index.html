@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>GRIEGOS ADMIN | Publicación</title>
+<link rel="icon" href="../assets/brand/griegos-favicon.png">
+<link rel="stylesheet" href="./css/control.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="admin-shell">
+<aside class="admin-sidebar">
+<a class="admin-brand" href="../index.html" aria-label="Ir a GRIEGOS"><img src="../assets/brand/griegos-firma-horizontal-blanco.png" width="1812" height="272" alt="GRIEGOS"></a>
+<p class="admin-sidebar__label">CENTRO DE PUBLICACIÓN</p>
+<nav id="document-nav" aria-label="Datos administrables"></nav>
+<p class="admin-sidebar__foot">Los cambios se guardan como borrador. La web solo usa una revisión publicada.</p>
+</aside>
+<div class="admin-workspace">
+<header class="admin-topbar"><span>GRIEGOS / ADMIN</span><span id="admin-identity">Verificando acceso…</span></header>
+<main id="main" class="admin-main">
+<div class="admin-heading"><p class="admin-eyebrow">GESTIÓN DE CONTENIDO</p><h1>Publicación controlada</h1><p>Administra datos del catálogo y bibliotecas. Las solicitudes de WhatsApp siguen sin convertirse en ventas automáticas.</p></div>
+<p id="admin-status" role="status" aria-live="polite"></p>
+<section id="admin-unavailable" class="admin-notice" hidden><h2>Panel no disponible</h2><p>La conexión segura con el servidor administrativo no está configurada o no se pudo verificar. Esta página no conserva cambios en el navegador.</p></section>
+<section id="admin-bootstrap" class="admin-notice" hidden><h2>Importación inicial</h2><p>La base de datos está vacía. Puedes copiar los cinco documentos públicos actuales: productos, configuración comercial, entrenamientos, nutrición y Academy. Se conservan los IDs publicados y no se importan cantidades de stock.</p><button id="bootstrap-button" type="button">Importar datos públicos actuales</button></section>
+<section id="admin-editor" hidden>
+<div class="admin-editor-head"><div><p class="admin-eyebrow" id="document-type"></p><h2 id="document-title"></h2><p id="document-meta"></p></div><div class="admin-actions"><button id="reload-button" type="button" class="secondary">Recargar</button><button id="save-button" type="button">Guardar borrador</button><button id="publish-button" type="button" class="publish">Publicar revisión</button></div></div>
+<div class="admin-notice admin-notice--quiet"><strong>Disponibilidad pública: consultar.</strong> El listado provisional no autoriza publicar cantidades ni estados confirmados por sede. El panel rechazará esos datos hasta conciliarlos.</div>
+<div id="product-tools" class="admin-product-tools" hidden><label>Buscar producto<input id="product-search" type="search" placeholder="Nombre, marca o ID"></label><span id="product-count"></span></div>
+<div id="product-table-wrap" class="admin-table-wrap" hidden><table><thead><tr><th>Referencia</th><th>Precio USD</th><th>Destacado</th><th>Disponibilidad</th></tr></thead><tbody id="product-table"></tbody></table></div>
+<details class="admin-json"><summary>Editar documento JSON completo</summary><p>Para categorías, tarifas y recursos educativos. El servidor valida estructura, IDs y reglas comerciales antes de guardar.</p><label for="json-editor">Documento en borrador</label><textarea id="json-editor" spellcheck="false" rows="24"></textarea></details>
+<section class="admin-history" aria-labelledby="history-title"><h3 id="history-title">Actividad reciente</h3><ul id="history-list"></ul></section>
+</section>
+</main>
+</div>
+</div>
+<script src="../data/products.js"></script>
+<script src="../scripts/config.js"></script>
+<script src="../data/odyssey/programs.js"></script>
+<script src="../data/odyssey/nutrition.js"></script>
+<script src="../data/odyssey/resources.js"></script>
+<script src="./js/control.js" defer></script>
+</body>
+</html>

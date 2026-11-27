@@ -145,6 +145,7 @@
   border-color: #78aaff;
   color: #fff;
 }
+.store-motion-toggle[hidden] { display: none; }
 
 .store-motion-icon {
   min-width: 12px;
@@ -159,6 +160,7 @@
 .store-page .category-button {
   box-shadow: 0 14px 32px rgb(0 0 0 / 0.16);
 }
+.store-page .category-picture { display: block; width: 100%; }
 
 /* Dark, translucent surfaces let the same background reach the catalogue. */
 .store-page .catalog-section {
@@ -209,23 +211,33 @@
 }
 
 .store-page .product-card {
-  border-color: #344258;
-  background: #111e30;
-  color: #e3ecfa;
+  border-color: rgb(255 255 255 / 0.16);
+  background: #fff;
+  color: #172131;
   box-shadow: 0 14px 32px rgb(0 0 0 / 0.16);
 }
 
 .store-page .product-card:hover {
-  border-color: #739de0;
+  border-color: #9bbcf2;
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.3);
 }
 
+.store-page .product-card__media,
+.store-page .product-card__content {
+  background: #fff;
+}
+
+.store-page .product-card__title,
+.store-page .product-card__price {
+  color: #131c29;
+}
+
 .store-page .product-card__category {
-  color: #9ebff4;
+  color: #2c5fae;
 }
 
 .store-page .product-card__description {
-  color: #b3bfd1;
+  color: #59677a;
 }
 
 .store-page .brand-section {
@@ -240,6 +252,8 @@
 .store-page .delivery-card {
   background: linear-gradient(145deg, rgb(22 38 59 / 0.88), rgb(12 22 35 / 0.78));
 }
+.store-page .delivery-card-icon { display: block; width: 42px; height: 42px; margin-bottom: 22px; fill: none; stroke: #98bfff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.store-page .delivery-card strong { color: #fff; font-weight: 800; }
 
 .store-page .contact-section {
   background: linear-gradient(110deg, rgb(12 22 35 / 0.88), rgb(28 65 110 / 0.6));
@@ -347,6 +361,22 @@
 .store-page[data-motion-suspended] .store-atmosphere-light::after,
 .store-page[data-motion-suspended] .store-scroll-cue span {
   animation-play-state: paused;
+}
+
+.catalog-show-more {
+  display: block;
+  margin: 30px auto 0;
+}
+
+.product-card__stock--pending {
+  border-color: rgb(154 192 255 / 0.5);
+  background: rgb(9 14 22 / 0.94);
+  color: #dce9ff;
+}
+
+.product-card__stock--available {
+  border-color: rgb(48 112 76 / 0.28);
+  color: #17613e;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,6 @@
+/node_modules/
+/tmp/npm-cache/
+/tmp/
+__pycache__/
+.playwright-browsers/
+debug.log

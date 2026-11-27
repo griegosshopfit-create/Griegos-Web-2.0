@@ -1,20 +1,56 @@
-window.ODY_RESOURCES = [
-  {
-    id:'progresion-con-control',title:'Sobrecarga progresiva con control',category:'Progresión',reviewed:'2026-11-09',objective:'Aprender a decidir cuándo repetir una tarea y cuándo aumentar su dificultad.',intro:'Progresar no significa aumentar peso en cada entrenamiento. Significa construir una capacidad que puedas utilizar con técnica consistente y recuperación suficiente. El registro ayuda a distinguir una mejora de una variación normal del día.',
-    sections:[
-      {heading:'Define una tarea comparable',paragraphs:['Anota ejercicio, recorrido, carga, series, repeticiones y descansos. Si cambias todos esos elementos al mismo tiempo, ya no estás comparando la misma tarea. Un vídeo privado o la observación de un profesional puede ayudarte a revisar consistencia, pero no es necesario compartir datos personales en ODYSSEY.','Antes de subir la dificultad, comprueba si puedes repetir la técnica en todas las series. Una repetición conseguida acortando el recorrido o dando impulso no demuestra automáticamente que la carga anterior sea fácil.']},
-      {heading:'Un método de doble progresión',paragraphs:['Elige un rango de repeticiones del programa. Mantén la carga mientras construyes repeticiones dentro de ese rango con el margen de esfuerzo indicado. Cuando completes el extremo superior de todas las series con control en dos exposiciones, considera el incremento más pequeño disponible y vuelve al extremo inferior.','Ejemplo original: si tu tarea es 2 series de 8–10, puedes registrar primero 8 y 8, luego 9 y 8, y más adelante 10 y 10. Esa secuencia ilustra decisiones; no predice cuántas sesiones necesitarás ni obliga a avanzar si la recuperación no acompaña.']},
-      {heading:'Esfuerzo y recuperación',paragraphs:['Las repeticiones en reserva describen una estimación de cuántas repeticiones adicionales podrías realizar. No son una medición exacta. En los programas iniciales se utiliza margen de esfuerzo para practicar sin convertir cada serie en una prueba máxima.','Si el sueño, el tiempo disponible o el rendimiento empeoran, mantener o reducir la tarea es una decisión válida. Si aparece dolor, no lo interpretes como un indicador de progreso. Detén el ejercicio problemático y busca una adaptación adecuada.']},
-      {heading:'Hoja de decisión',bullets:['Misma técnica y margen de esfuerzo: repetir o añadir una repetición dentro del rango.','Extremo superior estable en dos exposiciones: valorar un pequeño incremento.','Técnica o control insuficientes: reducir dificultad y practicar.','Fatiga acumulada: revisar carga, series, descanso y calendario antes de aumentar.'],paragraphs:['Al terminar un bloque, revisa si pudiste sostenerlo y qué tareas mejoraron. El programa es una propuesta general que se ajusta; no un contrato con una cifra de rendimiento. Puedes imprimir esta guía como una lista de revisión junto a tu registro.']}
-    ],limitations:'Material general para adultos sanos. No sustituye evaluación técnica o programación individual, no trata lesiones y no establece una velocidad de progreso garantizada.',references:[{title:'ACSM — modelos de progresión para adultos sanos',url:'https://pubmed.ncbi.nlm.nih.gov/19204579/'}]
-  },
-  {
-    id:'suplementacion-responsable',title:'Suplementación: decidir con criterio',category:'Suplementación responsable',reviewed:'2026-11-09',objective:'Separar una necesidad concreta de una promesa comercial y aprender a revisar un producto.',intro:'Un suplemento es opcional. Antes de comprar, define qué problema intentas resolver y si puede abordarse mediante alimentación, organización o entrenamiento. No existe un resultado de IMC o de calorías que obligue a usar un suplemento.',
-    sections:[
-      {heading:'Empieza por una pregunta concreta',paragraphs:['Escribe qué esperas del producto y cómo sabrías si te ayuda. Una promesa vaga como transformar el físico no permite evaluar una decisión. Distingue el uso práctico de un alimento o complemento de una afirmación de rendimiento que necesita evidencia específica.','El precio, el nombre de la marca y una fotografía no permiten confirmar calidad o conveniencia individual. Las descripciones comerciales tampoco sustituyen una etiqueta ni una revisión de ingredientes.']},
-      {heading:'Revisa antes de decidir',bullets:['Identidad del producto, fabricante, lote, fecha y envase íntegro.','Ingredientes y cantidades declaradas; evitar asumir qué contiene una mezcla no explicada.','Fuentes independientes que estudien ese ingrediente y ese contexto de uso.','Compatibilidad con medicación, condiciones de salud y normas de la actividad deportiva.'],paragraphs:['Si no puedes verificar la identidad o la composición, la información es insuficiente para una decisión informada. Los deportistas sujetos a controles deben revisar además las normas aplicables y las limitaciones de cualquier certificación; ninguna etiqueta elimina por sí sola todos los riesgos.']},
-      {heading:'No confundir categorías',paragraphs:['Los suplementos tienen composiciones y objetivos diferentes; no se pueden intercambiar porque compartan una categoría de tienda. Un contenido educativo sobre proteínas o creatina puede enlazar a esa sección comercial, pero el enlace no afirma que todos sus artículos sean apropiados para ti.','ODYSSEY no recomienda quemadores ni estimulantes a partir de tus medidas corporales. Tampoco combina productos o prescribe dosis. Las dudas sobre enfermedad, embarazo, medicación o síntomas necesitan una evaluación profesional, no una cesta automática.']},
-      {heading:'Una decisión que puedas revisar',paragraphs:['Conserva la información del producto y el motivo de la compra. Si decides no comprar, las calculadoras, programas y guías siguen siendo totalmente gratuitos. La educación puede ayudarte a plantear mejores preguntas incluso cuando la mejor decisión sea esperar.','Al preparar un pedido en Store, la disponibilidad y las condiciones se confirman manualmente. Un artículo disponible comercialmente no equivale a una recomendación sanitaria. Esta separación permite aprender sin convertir cada recurso en una venta.']}
-    ],limitations:'No es consejo clínico ni una recomendación individual de productos. La evidencia varía por ingrediente y población. Confirmar etiqueta, condiciones personales y normativa deportiva antes de cualquier uso.',references:[{title:'NIH Office of Dietary Supplements — ejercicio y rendimiento',url:'https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/'},{title:'ISSN — proteína y ejercicio',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/'}],store:{category:'suplementos',subcategory:'creatinas'}
-  }
-];
+/* Cinco manuales iniciales para entrenadores personales. */
+window.ODY_RESOURCES = (() => {
+  const references = [
+    {title:"ACSM — modelos de progresión",url:"https://pubmed.ncbi.nlm.nih.gov/19204579/"},
+    {title:"OMS — actividad física",url:"https://www.who.int/news-room/fact-sheets/detail/physical-activity"}
+  ];
+  const guides = [
+    ["evaluacion-entrenador","Evaluación inicial y alcance profesional","Evaluación","Recoger la información necesaria y decidir cuándo entrenar, adaptar o derivar.",
+      ["Objetivo y contexto","Preguntas útiles","Banderas de derivación","Registro mínimo"],
+      [
+        ["Aclara el objetivo en palabras de la persona, su experiencia, tiempo disponible, entorno y preferencias. Resume el acuerdo en una frase observable para evitar expectativas ambiguas.","Explica qué puedes enseñar y qué situaciones necesitan evaluación sanitaria o nutricional individual."],
+        ["Pregunta por experiencia de entrenamiento, molestias actuales, restricciones comunicadas por profesionales, sueño, disponibilidad y equipamiento. Evita solicitar diagnósticos que no necesitas.","Usa una tarea sencilla para observar control, tolerancia y comprensión. La prueba debe ayudar a elegir un punto de partida, no a impresionar."],
+        ["Dolor torácico, desmayo, dificultad respiratoria desproporcionada, lesión aguda o síntomas inexplicados justifican detener la sesión y buscar orientación apropiada.","El entrenador no diagnostica ni promete curar. Documenta la razón de la pausa y los pasos acordados."],
+        ["Conserva objetivo, ejercicios, series, repeticiones, carga o variante, esfuerzo percibido y observaciones breves. Pide permiso antes de grabar.","Registra solo información necesaria, protege su acceso y acuerda durante cuánto tiempo se conservará."]
+      ]],
+    ["programacion-entrenador","Cómo diseñar un programa de 8 semanas","Programación","Convertir un objetivo general en sesiones progresivas y revisables.",
+      ["Define el resultado","Selecciona patrones","Dosifica y progresa","Revisa el bloque"],
+      [
+        ["Escoge una prioridad principal y una medida de proceso, como completar tres sesiones semanales. Evita prometer una cifra de peso o músculo.","Alinea días, duración y equipamiento con la vida real de la persona."],
+        ["Cubre sentadilla, bisagra, empuje, tracción, locomoción y control del tronco con variantes tolerables. No necesitas usar todos los patrones en cada sesión.","Mantén suficientes ejercicios durante el bloque para que la práctica sea comparable."],
+        ["Empieza con volumen moderado y margen de esfuerzo. Añade repeticiones antes de carga cuando la técnica sea estable.","Usa una semana más ligera si la fatiga, el sueño o el rendimiento empeoran de forma sostenida."],
+        ["Compara asistencia, tolerancia, ejecución y registros. Decide qué conservar, qué simplificar y qué necesita otro bloque.","Entrega una síntesis breve que la persona pueda entender y utilizar."]
+      ]],
+    ["tecnica-feedback","Enseñar técnica y dar feedback","Coaching","Dar indicaciones claras sin saturar ni crear miedo al movimiento.",
+      ["Demuestra la tarea","Una indicación a la vez","Usa alternativas","Cierra con autonomía"],
+      [
+        ["Explica el objetivo de la tarea, muestra un recorrido y pide una repetición de prueba. Asegura primero el entorno y los apoyos.","Describe lo que quieres que ocurra con palabras concretas y breves."],
+        ["Prioriza el cambio que más afecta control o seguridad. Deja que la persona pruebe varias repeticiones antes de añadir otra indicación.","Combina una observación específica con la siguiente acción."],
+        ["Reduce carga, recorrido o complejidad si la tarea no es repetible. Una alternativa no es un castigo y puede ser la mejor elección permanente.","Evita presentar una única forma corporal como universal."],
+        ["Pide a la persona que explique la señal que le funcionó. Registra esa frase para la próxima sesión.","El objetivo es que pueda reconocer y ajustar la tarea con menos ayuda."]
+      ]],
+    ["adherencia-comunicacion","Adherencia, comunicación y seguimiento","Adherencia","Construir un sistema que sobreviva a semanas imperfectas.",
+      ["Acuerdo realista","Plan de mínimos","Conversaciones de revisión","Ajustes sin culpa"],
+      [
+        ["Negocia frecuencia, horario, canal y expectativas de respuesta. Un plan de tres días debe incluir qué hacer si solo caben dos.","Elige acciones que la persona pueda repetir con sus recursos actuales."],
+        ["Define una versión corta de cada sesión con los movimientos prioritarios. Mantener una práctica reducida puede ser más útil que abandonar la semana.","Distingue entre mínimo sostenible y esfuerzo máximo."],
+        ["Pregunta qué facilitó y qué dificultó cumplir el plan. Revisa hechos antes de atribuir falta de motivación.","Celebra conductas concretas y usa el registro para decidir el siguiente ajuste."],
+        ["Reduce complejidad, volumen o frecuencia cuando el plan compite con demasiadas demandas. Retoma desde la siguiente oportunidad disponible.","Evita compensaciones punitivas por sesiones perdidas."]
+      ]],
+    ["negocio-entrenador","Servicio profesional para entrenadores","Profesión","Organizar alcance, sesiones, privacidad y mejora del servicio.",
+      ["Define la oferta","Proceso del cliente","Información y privacidad","Calidad continua"],
+      [
+        ["Explica a quién ayudas, qué incluye el servicio, duración, precio, cancelaciones y límites. Evita afirmaciones médicas o resultados garantizados.","Diferencia sesión, programación, seguimiento y disponibilidad entre sesiones."],
+        ["Diseña un recorrido simple: consulta, evaluación, propuesta, inicio, revisión y cierre. Entrega por escrito los próximos pasos.","Usa recordatorios y plantillas para reducir errores repetidos."],
+        ["Solicita solo datos necesarios para prestar el servicio. Protege historiales, vídeos y contactos, y obtiene permiso para compartir cualquier material.","Separa testimonios autorizados de notas privadas."],
+        ["Revisa asistencia, comprensión, incidentes y resultados de proceso. Pide feedback con preguntas concretas y cambia una parte cada vez.","Mantén formación continua y una red de profesionales a quienes derivar cuando sea necesario."]
+      ]]
+  ];
+  return guides.map(([id,title,category,objective,headings,paragraphs]) => ({
+    id,title,category,objective,reviewed:"2026-11-17",
+    intro:"Manual práctico de GRIEGOS ODYSSEY para aplicar una idea por vez, documentar decisiones y trabajar dentro del alcance profesional.",
+    sections:headings.map((heading,index)=>({heading,paragraphs:paragraphs[index]})),
+    limitations:"Material educativo general. No sustituye certificación, supervisión profesional, evaluación médica, asesoría legal ni requisitos locales aplicables.",
+    references
+  }));
+})();

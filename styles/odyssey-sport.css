@@ -1,0 +1,35 @@
+.ody-body { --ody-accent:#e4b73a; --ody-accent-strong:#ad843f; --ody-gold:#e4b73a; --ody-cream:#f3f3f3; --ody-muted:#b9b9b9; --ody-line:#3d3d3d; background:#101010; color:#f3f3f3; }
+.ody-body .ody-page-heading { background:#171717; padding-block:48px 35px; }
+.ody-body .ody-page-heading h1 { font-size:clamp(38px,6vw,76px); }
+.ody-body .ody-page-heading p { max-width:1252px; }
+.ody-body .ody-catalog-section { padding-top:28px; }
+.ody-body .ody-marketplace { display:block; }
+.ody-body .ody-filter-panel { position:relative; top:auto; overflow:visible; border:0; background:none; margin-bottom:22px; z-index:5; }
+.ody-body .ody-program-filters { display:flex; gap:10px; padding:0; align-items:center; flex-wrap:wrap; }
+.ody-filter-dropdown { position:relative; flex:1 1 130px; }
+.ody-filter-dropdown > summary { cursor:pointer; list-style:none; padding:13px 16px; border:1px solid #515151; border-radius:6px; background:#1c1c1c; font-size:13px; font-weight:700; display:flex; gap:8px; align-items:center; }
+.ody-filter-dropdown > summary::after { content:'⌄'; margin-left:auto; }
+.ody-filter-dropdown > summary::-webkit-details-marker { display:none; }
+.ody-filter-dropdown[open] > summary { border-color:#e4b73a; }
+.ody-body .ody-filter-group { position:absolute; top:100%; left:0; min-width:240px; padding:14px; margin-top:6px; background:#242424; border:1px solid #555; border-radius:6px; box-shadow:0 12px 30px #0008; }
+.ody-body .ody-filter-option { min-height:40px; color:#eee; }
+.ody-body .ody-clear-filters { width:auto; margin:0; padding:12px; border:0; color:#eee; }
+.ody-body .ody-results-toolbar { min-height:40px; }
+.ody-body .ody-program-card { background:#1b1b1b; border-color:#3b3b3b; }
+.ody-body .ody-program-card:hover { background:#222; border-color:#777; }
+.ody-plan-cover { display:block; width:100%; aspect-ratio:4/3; height:auto; object-fit:cover; background:#e8e8e8; }
+.ody-plan-cover.ody-article-visual { max-width:640px; margin:24px 0; border:0; border-radius:8px; }
+.ody-body .ody-card-facts li { color:#ddd; background:#292929; border-color:#494949; }
+.ody-body .ody-program-card-body p { font-size:13px; }
+.ody-body .ody-kicker { color:#e4b73a; }
+.ody-body .ody-btn.primary { background:#e4b73a; border-color:#e4b73a; color:#171717; }
+.ody-body .ody-btn.secondary { background:#222; border-color:#666; color:#eee; }
+.ody-body .ody-hero-media img { filter:none; }
+.ody-body .ody-atmosphere { display:none; }
+.ody-body .ody-hero::after { background:linear-gradient(90deg,#101010e8,#10101099 40%,transparent 85%),linear-gradient(0deg,#101010,transparent 40%); }
+.ody-body .ody-module,.ody-body .ody-two-feature article { background:#1b1b1b; border-color:#444; }
+.ody-body .ody-feature-stats { background:#202020; }
+.ody-body .ody-hero { background:#101010; }
+@media(max-width:760px) { .ody-body .ody-hero::after { background:linear-gradient(0deg,#101010 5%,#101010e8 30%,#10101033 80%); } }
+@media(max-width:760px) { .ody-filter-dropdown { flex-basis:40%; } .ody-filter-dropdown:nth-child(even) .ody-filter-group { left:auto; right:0; } .ody-body .ody-results-toolbar { flex-direction:row; align-items:center; } .ody-results-toolbar label > span { display:none; } .ody-results-toolbar select { max-width:185px; } }
+@media print { .ody-plan-cover { max-height:180px; width:auto; } }
