@@ -11,6 +11,9 @@
     "test:calculators": "node scripts/test-odyssey-calculators.cjs",
     "test:visual": "node scripts/test-visual.cjs",
     "test:export": "node scripts/test-public-export.cjs",
+    "worker:dev": "wrangler dev",
+    "worker:deploy": "wrangler deploy",
+    "worker:health": "node scripts/check-worker-health.mjs",
     "test": "npm run test:static && npm run test:http && npm run test:store && npm run test:store-functional && npm run test:polish && npm run test:odyssey && npm run test:calculators"
   },
   "devDependencies": {

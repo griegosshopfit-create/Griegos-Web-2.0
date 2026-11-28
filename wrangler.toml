@@ -1,0 +1,11 @@
+# GRIEGOS API · configuración del Worker
+# Paso 2: Worker mínimo. En el paso 3 se cambiará `main` a worker/index.mjs
+# y se añadirán los bindings de D1 (DB) y KV (CART_KV).
+# No se guardan secretos aquí: ACCESS_TEAM_DOMAIN, ACCESS_AUD y ADMIN_EMAILS
+# se configuran con `wrangler secret put` o en el dashboard.
+
+name = "griegos-api"
+main = "worker/health.mjs"
+# El binario local de Wrangler 4.162.0 admite como máximo 2026-11-20.
+# Usar una fecha posterior rompe `wrangler dev` (error de workerd).
+compatibility_date = "2026-11-20"
