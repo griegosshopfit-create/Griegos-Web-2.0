@@ -1,5 +1,8 @@
 import { DOCUMENTS, publicScript, validateDocument } from './validate.mjs';
 import { verifyAdmin } from './access.mjs';
+import { readCart, writeCart, clearCart } from './cart.mjs';
+import { getSession, withSession, cartSubtotal, normalizeCartItems, validateOrder, buildWhatsappUrl } from './contract.mjs';
+import { withCors, preflight } from './cors.mjs';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -11,6 +14,14 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 const error = (message, status) => json({ error: message }, status);
 const now = () => new Date().toISOString();
+
+async function publishedDocument(env, key) {
+  if (!env.DB) throw Object.assign(new Error('Base de datos sin configurar.'), { status: 503 });
+  const row = await env.DB.prepare('SELECT published_json,version,published_at FROM site_documents WHERE key = ?')
+    .bind(key).first();
+  if (!row?.published_json) throw Object.assign(new Error('Documento no publicado.'), { status: 404 });
+  return { value: JSON.parse(row.published_json), version: row.version, publishedAt: row.published_at };
+}
 
 async function readJSON(request) {
   if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))
@@ -133,8 +144,9 @@ async function adminAPI(request, env, path, identity) {
   }
 }
 
-async function handle(request, env) {
+async function route(request, env) {
   const path = new URL(request.url).pathname;
+  if (request.method === 'OPTIONS' && path.startsWith('/api/')) return preflight(request);
   if (path === '/api/health') return json({ status: 'ok' });
   if (path === '/admin' || path.startsWith('/admin/') || path.startsWith('/api/admin/')) {
     const identity = await verifyAdmin(request, env);
@@ -148,7 +160,59 @@ async function handle(request, env) {
     headers.set('X-Content-Type-Options', 'nosniff');
     return new Response(response.body, { status: response.status, headers });
   }
-  if (path.startsWith('/api/')) return error('Ruta no encontrada.', 404);
+  if (path.startsWith('/api/')) {
+    try {
+      const session = getSession(request);
+      let response;
+      if (path === '/api/products' && request.method === 'GET') {
+        const document = await publishedDocument(env, 'products');
+        response = json({ products: document.value, count: document.value.length,
+          version: document.version, publishedAt: document.publishedAt });
+      } else if (path === '/api/config' && request.method === 'GET') {
+        const document = await publishedDocument(env, 'config');
+        response = json({ config: document.value, version: document.version,
+          publishedAt: document.publishedAt });
+      } else if (path === '/api/cart') {
+        if (request.method === 'GET') {
+          const cart = await readCart(env, session.sessionId);
+          response = json({ items: cart.items, subtotal: cartSubtotal(cart.items), updatedAt: cart.updatedAt });
+        } else if (request.method === 'POST') {
+          const products = (await publishedDocument(env, 'products')).value;
+          const items = normalizeCartItems(await readJSON(request), products);
+          const cart = await writeCart(env, session.sessionId, items);
+          response = json({ items: cart.items, subtotal: cartSubtotal(cart.items), updatedAt: cart.updatedAt });
+        } else if (request.method === 'DELETE') {
+          const cart = await clearCart(env, session.sessionId);
+          response = json({ items: [], subtotal: 0, updatedAt: cart.updatedAt });
+        } else {
+          return error('Método no permitido.', 405);
+        }
+      } else if (path === '/api/order' && request.method === 'POST') {
+        const [products, config] = await Promise.all([
+          publishedDocument(env, 'products').then(item => item.value),
+          publishedDocument(env, 'config').then(item => item.value)
+        ]);
+        const order = validateOrder(await readJSON(request), config, products);
+        const createdAt = now();
+        const orderId = `GRG-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+        response = json({
+          orderId,
+          status: 'pending_confirmation',
+          createdAt,
+          items: order.items,
+          totals: order.totals,
+          whatsappUrl: buildWhatsappUrl(config, order)
+        }, 201);
+      } else {
+        return error('Ruta no encontrada.', 404);
+      }
+      return withSession(response, session, request);
+    } catch (reason) {
+      if (reason.status) return error(reason.message, reason.status);
+      console.error(JSON.stringify({ event: 'public_api_error', path, message: String(reason.message || reason) }));
+      return error('No se pudo completar la operación.', 500);
+    }
+  }
   const document = Object.entries(DOCUMENTS).find(([, descriptor]) => descriptor.path === path);
   if (document && env.DB) {
     try {
@@ -164,5 +228,9 @@ async function handle(request, env) {
   return env.ASSETS.fetch(request);
 }
 
+async function handle(request, env) {
+  return withCors(await route(request, env), request);
+}
+
 export default { fetch: handle };
-export { handle };
+export { handle, route };

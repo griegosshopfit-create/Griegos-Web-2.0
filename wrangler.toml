@@ -1,11 +1,21 @@
 # GRIEGOS API · configuración del Worker
-# Paso 2: Worker mínimo. En el paso 3 se cambiará `main` a worker/index.mjs
-# y se añadirán los bindings de D1 (DB) y KV (CART_KV).
+# Paso 3: persistencia conectada (D1 + KV).
+# ⚠️ EN LÍNEA: reemplaza los IDs de ejemplo por los reales antes de desplegar.
 # No se guardan secretos aquí: ACCESS_TEAM_DOMAIN, ACCESS_AUD y ADMIN_EMAILS
-# se configuran con `wrangler secret put` o en el dashboard.
+# se configuran con `wrangler secret put` o en el dashboard (paso 5).
 
 name = "griegos-api"
-main = "worker/health.mjs"
+main = "worker/index.mjs"
 # El binario local de Wrangler 4.162.0 admite como máximo 2026-11-20.
 # Usar una fecha posterior rompe `wrangler dev` (error de workerd).
 compatibility_date = "2026-11-20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "griegos-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "worker/migrations"
+
+[[kv_namespaces]]
+binding = "CART_KV"
+id = "00000000-0000-0000-0000-000000000000"
