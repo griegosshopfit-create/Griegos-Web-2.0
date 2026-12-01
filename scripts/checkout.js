@@ -124,7 +124,17 @@
       get("request-feedback").textContent = "No se pudo copiar automáticamente. Usa el enlace para abrir la solicitud preparada.";
     }
   });
-  window.GRIEGOS_PRODUCTS_MODULE.init();
-  window.addEventListener("griegos:cart-updated", render);
-  cart.init();
+  function boot() {
+    window.GRIEGOS_PRODUCTS_MODULE.init();
+    window.addEventListener("griegos:cart-updated", render);
+    cart.init();
+  }
+  function start() {
+    if (!document.querySelector('script[src*="data-loader"]')) window.GRIEGOS_DATA_READY = window.GRIEGOS_DATA_READY || true;
+    if (window.GRIEGOS_DATA_READY) return boot();
+    document.addEventListener('griegos:data-ready', boot, { once: true });
+    setTimeout(() => { if (!window.GRIEGOS_PRODUCTS_MODULE?.getAll?.().length) boot(); }, 4000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();

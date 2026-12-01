@@ -3,9 +3,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const outputBase = path.join(root, 'tmp');
-fs.mkdirSync(outputBase, { recursive: true });
-const output = fs.mkdtempSync(path.join(outputBase, 'public-export-'));
+const outputArg = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, 'dist', 'public');
+const output = outputArg;
+fs.rmSync(output, { recursive: true, force: true });
+fs.mkdirSync(output, { recursive: true });
 const areas = new Map([
   ['academy', new Set(['.html'])],
   ['contacto', new Set(['.html'])],

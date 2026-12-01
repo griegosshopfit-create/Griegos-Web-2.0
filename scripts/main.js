@@ -388,18 +388,17 @@
 
   /* ARRANQUE SEGURO */
 
+  function start() {
+    if (!document.querySelector('script[src*="data-loader"]')) window.GRIEGOS_DATA_READY = window.GRIEGOS_DATA_READY || true;
+    if (window.GRIEGOS_DATA_READY) return init();
+    document.addEventListener("griegos:data-ready", init, { once: true });
+    setTimeout(() => { if (!initialized) init(); }, 4000);
+  }
+
   if (document.readyState === "loading") {
-
-    document.addEventListener(
-      "DOMContentLoaded",
-      init,
-      { once: true }
-    );
-
+    document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
-
-    init();
-
+    start();
   }
 
 })();
