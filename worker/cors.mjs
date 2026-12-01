@@ -1,7 +1,7 @@
 // CORS para el Worker público. Solo orígenes conocidos: Pages de producción
 // y orígenes locales de desarrollo/pruebas.
 
-const PAGES = /^https:\/\/([a-z0-9-]+\.)?griegos\.pages\.dev$/i;
+const PAGES = /^https:\/\/([a-z0-9-]+\.)?griegos(-store)?\.pages\.dev$/i;
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 export function allowedOrigin(request) {
