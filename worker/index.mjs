@@ -225,7 +225,11 @@ async function route(request, env) {
       console.error(JSON.stringify({ event: 'published_read_error', key: document[0], message: String(reason.message || reason) }));
     }
   }
-  return env.ASSETS.fetch(request);
+  if (env.ASSETS) {
+    const asset = await env.ASSETS.fetch(request);
+    if (asset.status !== 404) return asset;
+  }
+  return error('Ruta no encontrada.', 404);
 }
 
 async function handle(request, env) {
