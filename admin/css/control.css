@@ -46,6 +46,13 @@ th { position:sticky; top:0; z-index:1; background:#262724; color:#e6d6b8; font-
 td small { display:block; color:var(--muted); }
 td input[type=number] { width:100px; padding:8px; border:1px solid #827b70; border-radius:5px; background:#17191c; color:#fff; }
 td input[type=checkbox] { width:19px; height:19px; accent-color:var(--blue); }
+.admin-config { margin-top:24px; padding:24px; border:1px solid var(--border); border-radius:10px; background:#1c1d1f; }
+.admin-config h3 { margin:0 0 6px; font-size:22px; }
+.admin-config p { margin:0 0 20px; color:var(--muted); }
+.admin-config h4 { margin:28px 0 10px; color:var(--gold); }
+.admin-config-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.admin-config-fields label { display:block; font-weight:700; }
+.admin-config-fields input,.admin-config td input[type=text] { display:block; width:100%; min-width:150px; margin-top:6px; padding:9px; border:1px solid #827b70; border-radius:5px; background:#17191c; color:var(--text); }
 .admin-json { margin-top:28px; padding:20px; border:1px solid var(--border); border-radius:10px; background:#1c1d1f; }
 .admin-json summary { cursor:pointer; font-weight:800; }
 .admin-json p { color:var(--muted); }

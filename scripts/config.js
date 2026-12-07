@@ -33,6 +33,11 @@
       advisor: "5355016605"
     },
 
+    social: {
+      facebook: "https://www.facebook.com/griegosshop",
+      instagram: "https://instagram.com/griegosshop"
+    },
+
     /* CATEGORÍAS */
 
     categories: [

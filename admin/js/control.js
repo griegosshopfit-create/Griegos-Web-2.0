@@ -78,6 +78,81 @@
     get('json-editor').value = JSON.stringify(state.row.draft, null, 2);
   }
 
+  function renderConfig() {
+    const isConfig = state.key === 'config';
+    get('config-tools').hidden = !isConfig;
+    if (!isConfig) return;
+    const config = state.row.draft;
+    const contacts = get('config-contacts');
+    contacts.replaceChildren();
+    const addField = (title, value, type, update) => {
+      const label = document.createElement('label');
+      label.textContent = title;
+      const input = document.createElement('input');
+      input.type = type;
+      input.value = value;
+      input.required = true;
+      if (type === 'tel') input.pattern = '[0-9]{10,15}';
+      input.addEventListener('change', () => {
+        if (!input.checkValidity()) { input.reportValidity(); return; }
+        update(input.value.trim());
+        syncJSON(); markDirty();
+      });
+      label.append(input);
+      contacts.append(label);
+    };
+    for (const [key, title] of Object.entries({
+      orders: 'WhatsApp de pedidos', support: 'WhatsApp de atención', advisor: 'WhatsApp de asesoría'
+    })) addField(title, config.contacts[key], 'tel', value => { config.contacts[key] = value; });
+    for (const [key, title] of Object.entries({ facebook: 'Facebook', instagram: 'Instagram' }))
+      addField(title, config.social[key], 'url', value => { config.social[key] = value; });
+
+    const shipping = get('config-shipping');
+    shipping.replaceChildren();
+    for (const [side, title] of Object.entries({ este: 'Sede Este', oeste: 'Sede Oeste' })) {
+      const heading = document.createElement('h4');
+      heading.textContent = `Mensajería · ${title}`;
+      shipping.append(heading);
+      const tableWrap = document.createElement('div');
+      tableWrap.className = 'admin-table-wrap';
+      const table = document.createElement('table');
+      const head = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      for (const label of ['Municipio o zona', 'Tarifa USD', 'Máximo USD']) {
+        const cell = document.createElement('th'); cell.textContent = label; headRow.append(cell);
+      }
+      head.append(headRow);
+      const body = document.createElement('tbody');
+      for (const tariff of config.delivery.shipping.tariffs[side]) {
+        const row = document.createElement('tr');
+        const zoneCell = document.createElement('td');
+        const zone = document.createElement('input');
+        zone.type = 'text'; zone.value = tariff.zone; zone.required = true;
+        zone.setAttribute('aria-label', `Zona de ${title}`);
+        zone.addEventListener('change', () => {
+          if (!zone.checkValidity()) { zone.reportValidity(); return; }
+          tariff.zone = zone.value.trim(); syncJSON(); markDirty();
+        });
+        zoneCell.append(zone); row.append(zoneCell);
+        for (const [field, label] of [[tariff.price === undefined ? 'minPrice' : 'price', 'Tarifa'], ['maxPrice', 'Tarifa máxima']]) {
+          const cell = document.createElement('td');
+          if (field === 'maxPrice' && tariff.maxPrice === undefined) { cell.textContent = '—'; row.append(cell); continue; }
+          const input = document.createElement('input');
+          input.type = 'number'; input.min = '1'; input.max = '5'; input.step = '0.01';
+          input.required = true; input.value = String(tariff[field]);
+          input.setAttribute('aria-label', `${label} USD de ${tariff.zone}`);
+          input.addEventListener('change', () => {
+            if (!input.checkValidity()) { input.reportValidity(); return; }
+            tariff[field] = Number(input.value); syncJSON(); markDirty();
+          });
+          cell.append(input); row.append(cell);
+        }
+        body.append(row);
+      }
+      table.append(head, body); tableWrap.append(table); shipping.append(tableWrap);
+    }
+  }
+
   async function loadHistory() {
     try {
       const { events } = await api('history');
@@ -100,7 +175,7 @@
       get('document-title').textContent = labels[key];
       get('document-meta').textContent = `Versión ${state.row.version} · publicado ${state.row.publishedAt || 'sin fecha'}`;
       get('product-search').value = '';
-      syncJSON(); renderProducts();
+      syncJSON(); renderProducts(); renderConfig();
       document.querySelectorAll('#document-nav button').forEach(button => {
         button.setAttribute('aria-current', button.dataset.key === key ? 'page' : 'false');
       });
@@ -147,7 +222,7 @@
       state.row.draft = draft;
       state.dirty = false;
       get('document-meta').textContent = `Versión ${result.version} · borrador guardado`;
-      renderProducts();
+      renderProducts(); renderConfig();
       status('Borrador guardado. La web pública no ha cambiado.');
       await loadHistory();
     } catch (reason) { status('No se guardó: ' + reason.message); }
