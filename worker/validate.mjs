@@ -64,8 +64,10 @@ export function validateDocument(key, value, previous = null) {
     if (previous) for (const old of previous) if (!ids.has(old.id)) fail(`No se puede retirar el ID publicado ${old.id}; conservarlo protege carritos existentes.`);
   } else if (key === 'config') {
     if (!record(value) || !record(value.contacts) || !record(value.delivery) || !record(value.delivery.shipping)) fail('Falta configuración comercial.');
-    for (const field of ['orders', 'support', 'advisor'])
+    for (const field of ['orders', 'support', 'advisor', 'claims'])
       if (!/^\d{10,15}$/.test(value.contacts[field] || '')) fail(`Contacto inválido: ${field}`);
+    if (!/^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/.test(value.contacts.email || ''))
+      fail('Correo de reclamaciones inválido.');
     for (const [field, hosts] of Object.entries({
       facebook: ['facebook.com', 'www.facebook.com'],
       instagram: ['instagram.com', 'www.instagram.com']

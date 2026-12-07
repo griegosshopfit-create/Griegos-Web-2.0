@@ -5,7 +5,17 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const outputBase = path.join(root, 'tmp');
 fs.mkdirSync(outputBase, { recursive: true });
-const output = fs.mkdtempSync(path.join(outputBase, 'public-export-'));
+const output = process.argv[2]
+  ? path.resolve(process.argv[2])
+  : fs.mkdtempSync(path.join(outputBase, 'public-export-'));
+if (process.argv[2]) {
+  const relative = path.relative(root, output).replaceAll('\\', '/');
+  if (!relative.startsWith('dist/') && !relative.startsWith('tmp/'))
+    throw new Error('La salida debe estar dentro de dist/ o tmp/ del proyecto.');
+  if (fs.existsSync(output) && fs.readdirSync(output).length)
+    throw new Error(`La salida ya contiene archivos: ${output}`);
+  fs.mkdirSync(output, { recursive: true });
+}
 const areas = new Map([
   ['academy', new Set(['.html'])],
   ['contacto', new Set(['.html'])],

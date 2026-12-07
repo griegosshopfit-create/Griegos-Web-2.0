@@ -15,15 +15,26 @@
   const clone = value => JSON.parse(JSON.stringify(value));
 
   async function api(path, options = {}) {
-    const response = await fetch('/api/admin/' + path, {
-      credentials: 'same-origin',
-      headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
-      ...options,
-      body: options.body ? JSON.stringify(options.body) : undefined
-    });
+    let response;
+    try {
+      response = await fetch('/api/admin/' + path, {
+        credentials: 'same-origin',
+        headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+        ...options,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+    } catch {
+      throw new Error('No se pudo conectar con el servidor. Revisa tu red o el despliegue del Worker.');
+    }
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || `Error HTTP ${response.status}`);
-    return data;
+    if (response.ok) return data;
+    if (response.status === 401 || response.status === 403)
+      throw new Error(data.error || 'Acceso denegado. Verifica tu sesión de Cloudflare Access y los permisos.');
+    if (response.status === 409)
+      throw new Error(data.error || 'Conflicto de versión. Otro cambio se guardó antes. Recarga el documento.');
+    if (response.status === 503)
+      throw new Error(data.error || 'Servicio no disponible. Verifica D1/Access/variables en Cloudflare.');
+    throw new Error(data.error || `Error HTTP ${response.status}`);
   }
 
   function markDirty() {
@@ -102,8 +113,10 @@
       contacts.append(label);
     };
     for (const [key, title] of Object.entries({
-      orders: 'WhatsApp de pedidos', support: 'WhatsApp de atención', advisor: 'WhatsApp de asesoría'
+      orders: 'WhatsApp de pedidos', support: 'WhatsApp de atención',
+      advisor: 'WhatsApp de asesoría', claims: 'WhatsApp de reclamaciones'
     })) addField(title, config.contacts[key], 'tel', value => { config.contacts[key] = value; });
+    addField('Correo de reclamaciones', config.contacts.email, 'email', value => { config.contacts.email = value; });
     for (const [key, title] of Object.entries({ facebook: 'Facebook', instagram: 'Instagram' }))
       addField(title, config.social[key], 'url', value => { config.social[key] = value; });
 
@@ -234,7 +247,7 @@
       const result = await api('documents/' + state.key + '/publish', {
         method: 'POST', body: { expectedVersion: state.row.version }
       });
-      status('Revisión publicada. Los visitantes recibirán los datos actualizados.');
+      status('Revisión publicada en D1. La web pública leerá esta revisión; si no se ve, fuerza recarga o verifica el despliegue/caché.');
       state.row.version = result.version;
       get('document-meta').textContent = `Versión ${result.version} · publicada`;
       await loadHistory();

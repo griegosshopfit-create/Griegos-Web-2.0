@@ -2,11 +2,19 @@
 
 El texto público de `informacion/index.html` está redactado como **borrador** y lleva `noindex,nofollow`. Describe el funcionamiento observado de la web, pero no presenta un cumplimiento jurídico confirmado. Fecha de revisión técnica: 7 de diciembre de 2026.
 
-## Datos que debe confirmar el titular
+## Datos recibidos del titular el 7 de diciembre de 2026
 
-1. Nombre o razón social del operador, identificación registral o fiscal que proceda, y domicilio comercial publicable. Confirmar si Store y Odyssey tienen el mismo responsable.
-2. Canal formal y horario para reclamaciones, plazo de respuesta y comprobantes que se entregan tras aceptar y cobrar una solicitud.
-3. Reglas reales de cambios, devoluciones, reembolsos, garantías y productos con condiciones especiales. No se han inventado plazos ni exclusiones.
+- Responsable: Mario Salvias Valdes, GRIEGOS FITNESS SHOP.
+- Domicilio comercial publicable: Barrera, Guanabacoa, La Habana, Cuba.
+- Reclamaciones: WhatsApp +53 5501 6605 y griegosshop.fit@gmail.com.
+- Ante un defecto al recibir o durante las primeras 24 horas, solicitar referencia de factura o pedido, descripción y fotos si existen. Tras confirmar el defecto, coordinar cambio o devolución del importe de ese artículo. Los defectos posteriores siguen el trámite de garantía y derechos aplicables.
+- El titular facilitó un número de identidad personal. **No se incluyó en el repositorio ni en la web**; antes de publicar cualquier identificador, confirmar con asesoría cuál corresponde y si su divulgación es necesaria.
+
+## Datos y decisiones que faltan
+
+1. Identificación comercial o fiscal que proceda publicar y confirmación de que Store y Odyssey tienen el mismo responsable.
+2. Horario y plazo de respuesta a reclamaciones, y comprobantes que se entregan tras aceptar y cobrar una solicitud.
+3. Reglas de cancelación, cambios por preferencia, productos no defectuosos, gastos de transporte y productos con condiciones especiales. No se han inventado plazos ni exclusiones.
 4. Confirmación de cobertura, zonas, tarifas y condiciones de entrega gratuita, inicio exacto del plazo estimado de 24 h y qué ocurre cuando no se puede cumplir.
 5. Medios de pago vigentes y procedimiento para comunicar tasas de cambio antes de acordar el importe final.
 6. Responsable de datos personales, canal para ejercer derechos, plazos de conservación, acceso interno a mensajes de WhatsApp, terceros que intervienen y tratamiento técnico del hosting definitivo.

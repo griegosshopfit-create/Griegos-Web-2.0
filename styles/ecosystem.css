@@ -93,6 +93,12 @@ body > header .eco-brand img { width: clamp(148px, 17vw, 210px); height: auto; }
 }
 .contact-action:hover { background: #4074d0; box-shadow: 0 8px 24px #0005; transform: translateY(-2px); }
 .contact-note { margin-top: 22px !important; padding: 15px 18px; border-left: 3px solid #84aef2; background: #151f2d; font-size: 14px !important; text-align: left; }
+.contact-claims { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .9fr); gap: 28px; align-items: center; margin-top: 42px; padding: clamp(22px, 3vw, 32px); border: 1px solid #425674; border-radius: var(--radius-medium); background: #152238; }
+.contact-claims h2 { margin: 10px 0 14px; }
+.contact-claims p { margin: 0; }
+.contact-claims__links { display: grid; gap: 10px; }
+.contact-claims__links a { display: block; padding: 14px 16px; border: 1px solid #789bd1; border-radius: var(--radius-small); color: #fff; font-weight: 800; text-decoration: none; overflow-wrap: anywhere; transition: background var(--transition-fast), transform var(--transition-fast); }
+.contact-claims__links a:hover { background: #30538a; transform: translateY(-2px); }
 .contact-social { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: center; margin-top: clamp(65px, 8vw, 120px); padding-top: 26px; border-top: 1px solid #425169; }
 .contact-social h2 { margin: 12px 0 !important; }
 .contact-social__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -154,8 +160,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   .eco-story-grid h1 { font-size: clamp(48px, 12vw, 70px); }
   .eco-story-copy { margin-top: 36px; }
   .eco-footer a { margin: 8px 0 0; }
-  .contact-grid, .contact-social, .contact-social__links { grid-template-columns: 1fr; }
+  .contact-grid, .contact-claims, .contact-social, .contact-social__links { grid-template-columns: 1fr; }
   .contact-card { min-height: 0; }
   .contact-card h3 { margin-top: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .eco-button, .contact-action, .contact-social__links a { transition: none; } .eco-button:hover, .contact-action:hover, .contact-social__links a:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .eco-button, .contact-action, .contact-claims__links a, .contact-social__links a { transition: none; } .eco-button:hover, .contact-action:hover, .contact-claims__links a:hover, .contact-social__links a:hover { transform: none; } }

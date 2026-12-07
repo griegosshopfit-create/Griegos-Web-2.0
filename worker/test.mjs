@@ -76,6 +76,9 @@ test('documentos actuales válidos; datos comerciales inválidos rechazados', ()
   const duplicate = structuredClone(source.products);
   duplicate[1].id = duplicate[0].id;
   assert.throws(() => validateDocument('products', duplicate), /duplicados/);
+  const config = structuredClone(source.config);
+  config.contacts.email = 'correo-invalido';
+  assert.throws(() => validateDocument('config', config), /Correo de reclamaciones/);
 });
 
 test('administración denegada sin configuración o sesión', async () => {
@@ -84,6 +87,7 @@ test('administración denegada sin configuración o sesión', async () => {
   const env = { ASSETS: assets, DB: database(), ACCESS_TEAM_DOMAIN: 'griegos-test.cloudflareaccess.com',
     ACCESS_AUD: 'griegos-admin-test', ADMIN_EMAILS: 'admin@example.test' };
   assert.equal((await handle(new Request('https://griegos.test/api/admin/documents'), env)).status, 401);
+  assert.equal((await handle(new Request('https://griegos.test/admin/js/control.js'), env)).status, 401);
 });
 
 test('borrador, publicación, auditoría y lectura pública con identidad verificada', async () => {

@@ -19,5 +19,21 @@ for (const relative of ['admin/index.html', 'admin/css/control.css', 'admin/js/c
 for (const retired of ['admin/js/products.js', 'admin/css/products.css']) {
   if (fs.existsSync(path.join(output, retired))) throw new Error(`Demostración antigua incluida: ${retired}`);
 }
+if (process.argv.includes('--deploy')) {
+  const dist = path.join(root, 'dist');
+  const target = path.join(dist, 'worker');
+  const marker = path.join(dist, '.griegos-worker-generated');
+  if (path.relative(root, target).replaceAll('\\', '/') !== 'dist/worker')
+    throw new Error('Destino de compilación inesperado.');
+  if (fs.existsSync(target)) {
+    if (!fs.existsSync(marker) || fs.lstatSync(target).isSymbolicLink())
+      throw new Error('dist/worker ya existe y no está identificado como paquete generado.');
+    fs.rmSync(target, { recursive: true });
+  }
+  fs.mkdirSync(dist, { recursive: true });
+  fs.cpSync(output, target, { recursive: true });
+  fs.writeFileSync(marker, 'Generado por scripts/build-worker-assets.cjs; no editar aquí.\n');
+  console.log(`Paquete de despliegue: ${target}`);
+}
 console.log(`Paquete Worker local: ${output}`);
 console.log('Contiene admin/; no desplegarlo como sitio estático ni sin Access y validación Worker.');

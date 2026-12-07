@@ -2,11 +2,8 @@
   'use strict';
   const products = window.GRIEGOS_PRODUCTS_MODULE;
   const cart = window.GRIEGOS_CART;
-  products.init();
-  cart.init();
   const detail = document.querySelector('#product-detail');
   const related = document.querySelector('#related-products');
-  const all = products.getAll();
   const labelFor = product => ({
     disponible: 'Disponible', ultimas_unidades: 'Últimas unidades',
     agotado: 'Agotado', proximamente: 'Próximamente'
@@ -18,6 +15,7 @@
     return node;
   };
   function render(id) {
+    const all = products.getAll();
     const product = products.getById(id);
     detail.replaceChildren();
     related.replaceChildren();
@@ -81,6 +79,20 @@
       related.append(link);
     });
   }
-  render(new URLSearchParams(location.search).get('id'));
-  window.addEventListener('popstate', () => render(new URLSearchParams(location.search).get('id')));
+  function boot() {
+    if (boot.done) return;
+    boot.done = true;
+    products.init();
+    cart.init();
+    render(new URLSearchParams(location.search).get('id'));
+    window.addEventListener('popstate', () => render(new URLSearchParams(location.search).get('id')));
+  }
+  function start() {
+    if (!document.querySelector('script[src*="data-loader"]')) window.GRIEGOS_DATA_READY = window.GRIEGOS_DATA_READY || true;
+    if (window.GRIEGOS_DATA_READY) return boot();
+    document.addEventListener('griegos:data-ready', boot, { once: true });
+    setTimeout(() => boot(), 4000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();

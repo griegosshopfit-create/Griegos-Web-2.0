@@ -13,9 +13,17 @@
     "test:visual": "node scripts/test-visual.cjs",
     "test:export": "node scripts/test-public-export.cjs",
     "test:worker-assets": "node scripts/test-worker-assets.cjs",
-    "test": "npm run test:static && npm run test:http && npm run test:store && npm run test:store-functional && npm run test:polish && npm run test:odyssey && npm run test:calculators && npm run test:admin"
+    "worker:dev": "wrangler dev",
+    "worker:build": "node scripts/build-worker-assets.cjs --deploy",
+    "worker:deploy": "npm run worker:build && wrangler deploy",
+    "worker:health": "node scripts/check-worker-health.mjs",
+    "d1:seed": "node scripts/seed-d1.cjs",
+    "test:worker-cart": "node scripts/test-worker-cart.mjs",
+    "test:worker-api": "node scripts/test-worker-api.mjs",
+    "test": "npm run test:static && npm run test:http && npm run test:store && npm run test:store-functional && npm run test:polish && npm run test:odyssey && npm run test:calculators && npm run test:admin && npm run test:worker-cart && npm run test:worker-api"
   },
   "devDependencies": {
-    "playwright": "^1.65.1"
+    "playwright": "^1.65.1",
+    "wrangler": "4.171.1"
   }
 }

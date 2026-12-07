@@ -1,0 +1,65 @@
+Pasos clave para replicar el backend (General para cada web con base de datos KV)
+
+1. Definir la arquitectura desde el inicio
+Separar responsabilidades: frontend estático en Cloudflare Pages (public/) y backend/API en Cloudflare Worker.
+Definir endpoints antes de integrar: por ejemplo /api/products, /api/cart, /api/order.
+Decidir fuente de verdad de datos: evita tener catálogo duplicado en varios sitios sin sincronización.
+
+2. Crear y desplegar el Worker correctamente
+Empezar con un Worker mínimo y verificar que responde antes de subir la lógica completa.
+Comprobar despliegue real: probar URLs públicas, no solo “deploy exitoso”.
+Evitar conflictos de configuración: revisar wrangler.toml, comandos de build y salida; en Pages tuvimos fallos por configuración/build incorrecta.
+
+3. Configurar persistencia (KV) bien desde el inicio
+Crear el namespace KV en Cloudflare (ej. CARRITO_GRIEGOS).
+Agregar el binding en el Worker (ej. CART_KV).
+Definir clave y formato: ej. carrito en griegos_store_cart.
+Tener fallback controlado: si KV no está disponible, fallback en memoria solo para desarrollo/pruebas; en producción entender sus límites.
+Lección: el carrito global con una sola clave no sirve para multiusuario; a futuro usar clave por sesión/usuario.
+
+4. Diseñar bien el contrato de la API
+Documentar formato exacto de requests/responses.
+Validar payloads: tuvimos 400 en /api/cart porque el frontend no enviaba { items: [...] } como esperaba el Worker.
+Mantener consistencia: mismo shape de datos en frontend, admin y backend.
+Probar con casos reales: agregar, actualizar, vaciar carrito y crear orden.
+
+5. Manejar CORS y acceso desde el frontend
+Habilitar CORS en el Worker para el dominio de Pages (https://griegos.pages.dev) y pruebas necesarias.
+Responder correctamente OPTIONS/preflight si hay requests con JSON.
+Verificar desde móvil/incógnito, no solo desde la laptop con caché.
+
+6. Integrar frontend con backend de forma robusta
+Centralizar API_BASE en el frontend.
+Cargar datos con fallback: el frontend carga JSON local y puede caer al Worker/API si hace falta.
+No pisar datos cargados: proteger config/datos inicializados (ej. guardas para no sobrescribir config cargada por JSON).
+Sincronizar eventos de carga: usar un evento como griegos:data-ready para que la UI renderice cuando los datos estén listos.
+
+7. Separar “fuente de edición” de “fuente de lectura pública”
+Admin debe leer la fuente de verdad donde se guardan los cambios (en nuestro caso, GitHub/JSON del repo), no un catálogo hardcodeado del Worker.
+Lección importante: el admin “perdía” cambios porque recargaba desde el Worker viejo; se corrigió priorizando GitHub al editar.
+Evitar duplicidad: si el Worker tiene catálogo hardcodeado y el sitio usa JSON, se desincronizan. Ideal: una sola fuente o sincronización clara.
+
+8. Configurar el flujo de guardado/admin con GitHub correctamente
+Usar GitHub Personal Access Token clásico con scope repo para escribir vía API.
+Verificar credenciales ante Bad credentials: token expirado, revocado, mal copiado o tipo incorrecto (fine-grained puede fallar según configuración).
+Guardar con SHA del archivo: al actualizar contenido por GitHub API, leer SHA actual antes de hacer PUT.
+Mostrar errores claros en UI: facilita distinguir fallo de token, permisos, red o despliegue.
+
+9. Verificar despliegue y caché en cada cambio
+Flujo: cambio local → commit → push → Cloudflare Pages Success.
+Confirmar que el archivo público cambió: abrir .../data/products.json o config.json en incógnito.
+Probar en otro dispositivo/red: lo que funciona con caché local puede fallar en móvil.
+Forzar recarga cuando haya dudas (Ctrl+F5 / cerrar navegador móvil).
+
+10. Pruebas mínimas imprescindibles antes de dar por listo
+API: GET /api/products, GET/POST /api/cart, POST /api/order responden con formato esperado.
+KV: el carrito persiste entre requests (y entender si es global o por usuario).
+Frontend: carga catálogo, agrega al carrito, genera pedido/WhatsApp.
+Admin: login, lectura, edición, guardado en GitHub, despliegue en Pages, reflejo en tienda.
+Errores: probar token inválido, payload inválido, recurso no disponible y caché vieja.
+Errores que no se deben repetir
+No probar el contrato API: causó el 400 del carrito por enviar formato incorrecto.
+No validar la fuente de verdad: admin leía Worker hardcodeado y parecía que no guardaba.
+No distinguir “guardó en GitHub” de “se desplegó en Pages”: son pasos distintos.
+No probar sin caché/móvil: varios problemas solo aparecían fuera de la laptop.
+Usar una sola clave KV para carrito: funciona como demo, pero no escala a usuarios reales.

@@ -1,0 +1,27 @@
+# GRIEGOS API · configuración del Worker
+# Paso 3: persistencia conectada (D1 + KV).
+# ⚠️ EN LÍNEA: reemplaza los IDs de ejemplo por los reales antes de desplegar.
+# No se guardan secretos aquí: ACCESS_TEAM_DOMAIN, ACCESS_AUD y ADMIN_EMAILS
+# se configuran con `wrangler secret put` o en el dashboard (paso 5).
+
+name = "griegos-api"
+main = "worker/index.mjs"
+# Fecha de compatibilidad heredada; avanzar solo tras probar los cambios de runtime.
+compatibility_date = "2026-11-20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "griegos-db"
+database_id = "7798451d-33a6-4666-aa88-67c96f338270"
+migrations_dir = "worker/migrations"
+
+[[kv_namespaces]]
+binding = "CART_KV"
+id = "f9c44e27685a4538a586601b3a65dbc2"
+
+# Sitio público y panel en un mismo origen. Ejecutar `npm run worker:build`
+# antes de desplegar. El Worker comprueba Access antes de servir admin/.
+[assets]
+directory = "./dist/worker"
+binding = "ASSETS"
+run_worker_first = true

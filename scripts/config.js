@@ -30,7 +30,9 @@
     contacts: {
       orders: "5353012721",
       support: "5350240814",
-      advisor: "5355016605"
+      advisor: "5355016605",
+      claims: "5355016605",
+      email: "griegosshop.fit@gmail.com"
     },
 
     social: {
