@@ -72,10 +72,11 @@
     get('product-table-wrap').hidden = !isProduct;
     if (!isProduct) return;
     const query = get('product-search').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    const products = state.row.draft.filter(product =>
+    const draft = Array.isArray(state.row?.draft) ? state.row.draft : [];
+    const products = draft.filter(product =>
       [product.id, product.name, product.brand].some(value =>
         String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(query)));
-    get('product-count').textContent = `${products.length} de ${state.row.draft.length} referencias`;
+    get('product-count').textContent = `${products.length} de ${draft.length} referencias`;
     const body = get('product-table');
     body.replaceChildren(...products.map(product => {
       const tr = document.createElement('tr');
@@ -206,7 +207,17 @@
     state.key = key; state.dirty = false;
     status('Cargando ' + labels[key] + '…');
     try {
-      state.row = await api('documents/' + key);
+      const data = await api('documents/' + key);
+      console.log('Datos recibidos para', key, ':', data);
+      state.row = {
+        key: data.key,
+        version: data.version,
+        draft: Array.isArray(data.draft) ? data.draft : [],
+        published: Array.isArray(data.published) ? data.published : [],
+        updatedAt: data.updatedAt,
+        publishedAt: data.publishedAt,
+        updatedBy: data.updatedBy
+      };
       get('admin-editor').hidden = false;
       get('document-type').textContent = 'DOCUMENTO PUBLICABLE';
       get('document-title').textContent = labels[key];
