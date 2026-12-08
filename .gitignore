@@ -4,4 +4,5 @@
 __pycache__/
 .playwright-browsers/
 .wrangler/
+/dist/
 debug.log

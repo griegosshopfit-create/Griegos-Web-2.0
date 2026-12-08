@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
-const ignored = new Set(['.git', 'tmp', 'node_modules']);
+const ignored = new Set(['.git', 'tmp', 'dist', 'node_modules']);
 const files = [];
 function visit(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {

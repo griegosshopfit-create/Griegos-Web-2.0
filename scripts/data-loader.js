@@ -1,7 +1,7 @@
 /* Carga centralizada de datos públicos con fallback local.
    - Fuente local: window.GRIEGOS_PRODUCTS / window.GRIEGOS_CONFIG ya cargados por scripts estáticos.
-   - Fuente remota: Worker/API (/api/products, /api/config) cuando GRIEGOS_API_BASE está definido
-     o cuando la página corre en el mismo origen que el Worker.
+   - Fuente remota: Worker/API (/api/products, /api/config) en el mismo origen de producción
+     o cuando GRIEGOS_API_BASE se configure explícitamente.
    - Siempre dispara "griegos:data-ready" y marca window.GRIEGOS_DATA_READY = true. */
 (() => {
   'use strict';
@@ -13,9 +13,9 @@
   window.GRIEGOS_API_BASE = API_BASE;
 
   const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
-  // En producción estática (Pages) sin API_BASE configurada, usamos solo los archivos locales.
-  // En local o cuando hay API_BASE, intentamos la API y caemos al local si falla.
-  const shouldFetch = Boolean(API_BASE) || isLocal;
+  // El servidor local estático no dispone de API. En producción se prueba el
+  // mismo origen y, si no ofrece esos endpoints, se conserva el archivo local.
+  const shouldFetch = Boolean(API_BASE) || !isLocal;
 
   const ready = detail => {
     if (window.GRIEGOS_DATA_READY) return;

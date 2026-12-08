@@ -4,7 +4,6 @@
   const cart = window.GRIEGOS_CART;
   const detail = document.querySelector('#product-detail');
   const related = document.querySelector('#related-products');
-  const all = products.getAll();
   const labelFor = product => ({
     disponible: 'Disponible', ultimas_unidades: 'Últimas unidades',
     agotado: 'Agotado', proximamente: 'Próximamente'
@@ -16,6 +15,7 @@
     return node;
   };
   function render(id) {
+    const all = products.getAll();
     const product = products.getById(id);
     detail.replaceChildren();
     related.replaceChildren();
