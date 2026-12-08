@@ -111,7 +111,8 @@
   }
 
   function syncJSON() {
-    get('json-editor').value = JSON.stringify(state.row.draft, null, 2);
+    const draft = Array.isArray(state.row?.draft) ? state.row.draft : [];
+    get('json-editor').value = JSON.stringify(draft, null, 2);
   }
 
   function renderConfig() {
@@ -212,8 +213,8 @@
       state.row = {
         key: data.key,
         version: data.version,
-        draft: Array.isArray(data.draft) ? data.draft : [],
-        published: Array.isArray(data.published) ? data.published : [],
+        draft: data.draft,
+        published: data.published,
         updatedAt: data.updatedAt,
         publishedAt: data.publishedAt,
         updatedBy: data.updatedBy
