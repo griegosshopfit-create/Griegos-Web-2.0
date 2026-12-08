@@ -13,27 +13,50 @@
   const state = { key: 'products', row: null, dirty: false };
   const status = message => { get('admin-status').textContent = message; };
   const clone = value => JSON.parse(JSON.stringify(value));
+  let adminToken = sessionStorage.getItem('griegos_admin_token') || null;
+
+  function askForToken() {
+    const t = prompt('Introduce el token de administrador de GRIEGOS:');
+    if (!t || t.trim() === '') {
+      throw new Error('Token requerido para acceder al panel.');
+    }
+    adminToken = t.trim();
+    sessionStorage.setItem('griegos_admin_token', adminToken);
+    return adminToken;
+  }
+
+  function adminHeaders(extra = {}) {
+    if (!adminToken) askForToken();
+    return {
+      'Authorization': 'Bearer ' + adminToken,
+      ...extra
+    };
+  }
 
   async function api(path, options = {}) {
+    if (!adminToken) askForToken();
     let response;
     try {
       response = await fetch('/api/admin/' + path, {
         credentials: 'same-origin',
-        headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+        headers: adminHeaders(options.body ? { 'Content-Type': 'application/json' } : undefined),
         ...options,
         body: options.body ? JSON.stringify(options.body) : undefined
       });
     } catch {
       throw new Error('No se pudo conectar con el servidor. Revisa tu red o el despliegue del Worker.');
     }
+    if (response.status === 401) {
+      sessionStorage.removeItem('griegos_admin_token');
+      adminToken = null;
+      throw new Error('Token de administrador inválido o expirado. Intenta de nuevo.');
+    }
     const data = await response.json().catch(() => ({}));
     if (response.ok) return data;
-    if (response.status === 401 || response.status === 403)
-      throw new Error(data.error || 'Acceso denegado. Verifica tu sesión de Cloudflare Access y los permisos.');
     if (response.status === 409)
       throw new Error(data.error || 'Conflicto de versión. Otro cambio se guardó antes. Recarga el documento.');
     if (response.status === 503)
-      throw new Error(data.error || 'Servicio no disponible. Verifica D1/Access/variables en Cloudflare.');
+      throw new Error(data.error || 'Servicio no disponible. Verifica D1/variables en Cloudflare.');
     throw new Error(data.error || `Error HTTP ${response.status}`);
   }
 

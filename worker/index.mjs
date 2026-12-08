@@ -1,5 +1,4 @@
 import { DOCUMENTS, publicScript, validateDocument } from './validate.mjs';
-import { verifyAdmin } from './access.mjs';
 import { readCart, writeCart, clearCart } from './cart.mjs';
 import { getSession, withSession, cartSubtotal, normalizeCartItems, validateOrder, buildWhatsappUrl } from './contract.mjs';
 import { withCors, preflight } from './cors.mjs';
@@ -144,12 +143,23 @@ async function adminAPI(request, env, path, identity) {
   }
 }
 
+function verifyAdminToken(request, env) {
+  const expected = env.ADMIN_TOKEN;
+  if (!expected)
+    return { error: 'Token de admin no configurado en el servidor.', status: 503 };
+  const auth = request.headers.get('Authorization') || '';
+  const bearer = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  if (!bearer || bearer !== expected)
+    return { error: 'Token de admin inválido o no proporcionado.', status: 401 };
+  return { email: 'admin', token: bearer };
+}
+
 async function route(request, env) {
   const path = new URL(request.url).pathname;
   if (request.method === 'OPTIONS' && path.startsWith('/api/')) return preflight(request);
   if (path === '/api/health') return json({ status: 'ok' });
   if (path === '/admin' || path.startsWith('/admin/') || path.startsWith('/api/admin/')) {
-    const identity = await verifyAdmin(request, env);
+    const identity = await verifyAdminToken(request, env);
     if (identity.error) return error(identity.error, identity.status);
     if (path.startsWith('/api/admin/')) return adminAPI(request, env, path, identity);
     if (request.method !== 'GET' && request.method !== 'HEAD') return error('Método no permitido.', 405);
