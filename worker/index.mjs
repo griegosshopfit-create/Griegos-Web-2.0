@@ -158,17 +158,23 @@ async function route(request, env) {
   const path = new URL(request.url).pathname;
   if (request.method === 'OPTIONS' && path.startsWith('/api/')) return preflight(request);
   if (path === '/api/health') return json({ status: 'ok' });
-  if (path === '/admin' || path.startsWith('/admin/') || path.startsWith('/api/admin/')) {
+  if (path.startsWith('/api/admin/')) {
     const identity = await verifyAdminToken(request, env);
     if (identity.error) return error(identity.error, identity.status);
-    if (path.startsWith('/api/admin/')) return adminAPI(request, env, path, identity);
-    if (request.method !== 'GET' && request.method !== 'HEAD') return error('Método no permitido.', 405);
-    const response = await env.ASSETS.fetch(request);
-    const headers = new Headers(response.headers);
-    headers.set('Cache-Control', 'no-store');
-    headers.set('X-Robots-Tag', 'noindex, nofollow');
-    headers.set('X-Content-Type-Options', 'nosniff');
-    return new Response(response.body, { status: response.status, headers });
+    return adminAPI(request, env, path, identity);
+  }
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    if (env.ASSETS) {
+      const response = await env.ASSETS.fetch(request);
+      if (response.status !== 404) {
+        const headers = new Headers(response.headers);
+        headers.set('Cache-Control', 'no-store');
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+        headers.set('X-Content-Type-Options', 'nosniff');
+        return new Response(response.body, { status: response.status, headers });
+      }
+    }
+    return error('Ruta no encontrada.', 404);
   }
   if (path.startsWith('/api/')) {
     try {
