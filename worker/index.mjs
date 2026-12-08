@@ -160,8 +160,8 @@ async function route(request, env) {
   if (path === '/api/health') return json({ status: 'ok' });
   if (path.startsWith('/api/admin/')) {
     const identity = await verifyAdminToken(request, env);
-    if (identity.error) return error(identity.error, identity.status);
-    return adminAPI(request, env, path, identity);
+    if (identity.error) return withCors(error(identity.error, identity.status), request);
+    return withCors(adminAPI(request, env, path, identity), request);
   }
   if (path === '/admin' || path.startsWith('/admin/')) {
     if (env.ASSETS) {
