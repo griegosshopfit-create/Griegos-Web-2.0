@@ -18,13 +18,3 @@ migrations_dir = "worker/migrations"
 [[kv_namespaces]]
 binding = "CART_KV"
 id = "f9c44e27685a4538a586601b3a65dbc2"
-<<<<<<< HEAD
-=======
-
-# Sitio público y panel en un mismo origen. Ejecutar `npm run worker:build`
-# antes de desplegar. El Worker comprueba Access antes de servir admin/.
-[assets]
-directory = "./dist/worker"
-binding = "ASSETS"
-run_worker_first = true
->>>>>>> 11b21409abff76cbb6b3c06655743889a66c26dc
