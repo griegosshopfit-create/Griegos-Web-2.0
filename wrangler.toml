@@ -18,3 +18,9 @@ migrations_dir = "worker/migrations"
 [[kv_namespaces]]
 binding = "CART_KV"
 id = "f9c44e27685a4538a586601b3a65dbc2"
+
+# Admin estático servido por el Worker mediante env.ASSETS.
+# Cloudflare Access debe proteger /admin/* y /api/admin/*.
+[assets]
+directory = "./admin"
+binding = "ASSETS"
