@@ -14,6 +14,7 @@
   const status = message => { get('admin-status').textContent = message; };
   const clone = value => JSON.parse(JSON.stringify(value));
   let adminToken = sessionStorage.getItem('griegos_admin_token') || null;
+  const API_BASE = window.GRIEGOS_API_BASE || 'https://griegos-web-2-0.griegoss.workers.dev';
 
   function askForToken() {
     const t = prompt('Introduce el token de administrador de GRIEGOS:');
@@ -37,8 +38,8 @@
     if (!adminToken) askForToken();
     let response;
     try {
-      response = await fetch('/api/admin/' + path, {
-        credentials: 'same-origin',
+      response = await fetch(API_BASE + '/api/admin/' + path, {
+        credentials: 'omit',
         headers: adminHeaders(options.body ? { 'Content-Type': 'application/json' } : undefined),
         ...options,
         body: options.body ? JSON.stringify(options.body) : undefined

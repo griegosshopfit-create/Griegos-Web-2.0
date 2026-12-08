@@ -15,6 +15,7 @@ const areas = new Map([
   ['nosotros', new Set(['.html'])],
   ['pages', new Set(['.html'])],
   ['store', new Set(['.html'])],
+  ['admin', new Set(['.html', '.js', '.css'])],
   ['styles', new Set(['.css'])],
   ['scripts', new Set(['.js'])],
   ['data', new Set(['.js'])],
@@ -50,7 +51,7 @@ for (const [directory, extensions] of areas) {
   const source = path.join(root, directory);
   if (fs.existsSync(source)) copyTree(source, path.join(output, directory), extensions);
 }
-for (const forbidden of ['admin', 'calificanos', '.git', 'tmp', 'scripts/build-public.cjs', 'scripts/generate_academy_pdfs.py']) {
+for (const forbidden of ['calificanos', '.git', 'tmp', 'scripts/build-public.cjs', 'scripts/generate_academy_pdfs.py']) {
   if (fs.existsSync(path.join(output, forbidden))) throw new Error(`Archivo privado en exportación: ${forbidden}`);
 }
 console.log(`Exportación local: ${output}\n${count} archivos, ${(bytes / 1024 / 1024).toFixed(2)} MiB.`);
