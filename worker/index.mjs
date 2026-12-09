@@ -3,6 +3,76 @@ import { readCart, writeCart, clearCart } from './cart.mjs';
 import { getSession, withSession, cartSubtotal, normalizeCartItems, validateOrder, buildWhatsappUrl } from './contract.mjs';
 import { withCors, preflight } from './cors.mjs';
 
+const GITHUB_REPO = 'griegosshopfit-create/Griegos-Web-2.0';
+const GITHUB_FILE = 'data/products.js';
+
+function toBase64(str) {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+async function githubRequest(env, method, path, body) {
+  const token = env.GITHUB_TOKEN;
+  if (!token) throw Object.assign(new Error('GITHUB_TOKEN no configurado en el Worker.'), { status: 503 });
+  const headers = {
+    'Authorization': `Bearer ${token}`,
+    'Accept': 'application/vnd.github+json',
+    'User-Agent': 'griegos-admin'
+  };
+  if (body) headers['Content-Type'] = 'application/json';
+  const res = await fetch(`https://api.github.com${path}`, {
+    method, headers, body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw Object.assign(new Error(`GitHub API ${res.status}: ${text}`), { status: res.status >= 400 && res.status < 500 ? 400 : 502 });
+  }
+  return res.json();
+}
+
+async function updateProductsOnGitHub(request, env) {
+  const input = await readJSON(request);
+  if (!input || !Array.isArray(input.products)) {
+    return error('Se esperaba { products: [...] }', 400);
+  }
+  const products = input.products;
+
+  // Leer archivo actual para obtener SHA
+  let fileInfo;
+  try {
+    fileInfo = await githubRequest(env, 'GET', `/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`);
+  } catch (e) {
+    return error('No se pudo leer products.js en GitHub: ' + e.message, 502);
+  }
+
+  const sha = fileInfo.sha;
+  const currentContent = unescape(encodeURIComponent(atob(fileInfo.content)));
+
+  // Reemplazar solo el array de productos
+  const newContent = currentContent.replace(
+    /window\.GRIEGOS_PRODUCTS\s*=\s*\[[\s\S]*?\];/,
+    `window.GRIEGOS_PRODUCTS = ${JSON.stringify(products, null, 2)};`
+  );
+
+  if (newContent === currentContent) {
+    return error('No se detectaron cambios en products.js.', 400);
+  }
+
+  const encodedContent = toBase64(newContent);
+
+  try {
+    await githubRequest(env, 'PUT', `/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`, {
+      message: 'Actualizar productos desde panel admin GRIEGOS',
+      content: encodedContent,
+      sha: sha,
+      branch: 'main'
+    });
+  } catch (e) {
+    return error('No se pudo actualizar products.js en GitHub: ' + e.message, 502);
+  }
+
+  return json({ ok: true, message: 'products.js actualizado en GitHub. Pages se redeplegará automáticamente.' });
+}
+
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: {
@@ -147,6 +217,9 @@ async function route(request, env) {
   const path = new URL(request.url).pathname;
   if (request.method === 'OPTIONS' && path.startsWith('/api/')) return preflight(request);
   if (path === '/api/health') return json({ status: 'ok' });
+  if (path === '/api/admin/documents/products' && request.method === 'PUT') {
+    return withCors(await updateProductsOnGitHub(request, env), request);
+  }
   if (path.startsWith('/api/admin/')) {
     return withCors(adminAPI(request, env, path, { email: 'admin', token: null }), request);
   }

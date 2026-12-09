@@ -310,16 +310,32 @@
   get('save-button')?.addEventListener('click', async () => {
     try {
       const draft = JSON.parse(get('json-editor').value);
-      const result = await api('documents/' + state.key, {
-        method: 'PUT', body: { expectedVersion: state.row.version, draft }
-      });
-      state.row.version = result.version;
-      state.row.draft = draft;
-      state.dirty = false;
-      const metaEl = get('document-meta');
-      if (metaEl) metaEl.textContent = `Versión ${result.version} · borrador guardado`;
-      renderProducts(); renderConfig();
-      status('Borrador guardado. La web pública no ha cambiado.');
+      let result;
+      if (state.key === 'products') {
+        result = await api('documents/products', {
+          method: 'PUT', body: { products: draft }
+        });
+      } else {
+        result = await api('documents/' + state.key, {
+          method: 'PUT', body: { expectedVersion: state.row.version, draft }
+        });
+      }
+      if (state.key === 'products') {
+        state.row.draft = draft;
+        state.dirty = false;
+        const metaEl = get('document-meta');
+        if (metaEl) metaEl.textContent = `Enviado a GitHub: ${result.message || 'products.js actualizado'}`;
+        renderProducts();
+        status('Precios enviados a GitHub. Pages se redeplegará automáticamente.');
+      } else {
+        state.row.version = result.version;
+        state.row.draft = draft;
+        state.dirty = false;
+        const metaEl = get('document-meta');
+        if (metaEl) metaEl.textContent = `Versión ${result.version} · borrador guardado`;
+        renderProducts(); renderConfig();
+        status('Borrador guardado. La web pública no ha cambiado.');
+      }
       await loadHistory();
     } catch (reason) { status('No se guardó: ' + reason.message); }
   });
