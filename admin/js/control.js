@@ -16,44 +16,19 @@
   const state = { key: 'products', row: null, dirty: false };
   const status = message => { const el = get('admin-status'); if (el) el.textContent = message; };
   const clone = value => JSON.parse(JSON.stringify(value));
-  let adminToken = sessionStorage.getItem('griegos_admin_token') || null;
   const API_BASE = window.GRIEGOS_API_BASE || 'https://griegos-web-2-0.griegoss.workers.dev';
 
-  function askForToken() {
-    const t = prompt('Introduce el token de administrador de GRIEGOS:');
-    if (!t || t.trim() === '') {
-      throw new Error('Token requerido para acceder al panel.');
-    }
-    adminToken = t.trim();
-    sessionStorage.setItem('griegos_admin_token', adminToken);
-    return adminToken;
-  }
-
-  function adminHeaders(extra = {}) {
-    if (!adminToken) askForToken();
-    return {
-      'Authorization': 'Bearer ' + adminToken,
-      ...extra
-    };
-  }
-
   async function api(path, options = {}) {
-    if (!adminToken) askForToken();
     let response;
     try {
       response = await fetch(API_BASE + '/api/admin/' + path, {
         credentials: 'omit',
-        headers: adminHeaders(options.body ? { 'Content-Type': 'application/json' } : undefined),
+        headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
         ...options,
         body: options.body ? JSON.stringify(options.body) : undefined
       });
     } catch {
       throw new Error('No se pudo conectar con el servidor. Revisa tu red o el despliegue del Worker.');
-    }
-    if (response.status === 401) {
-      sessionStorage.removeItem('griegos_admin_token');
-      adminToken = null;
-      throw new Error('Token de administrador inválido o expirado. Intenta de nuevo.');
     }
     const data = await response.json().catch(() => ({}));
     if (response.ok) return data;
@@ -242,7 +217,10 @@
         li.textContent = `${event.created_at ?? ''} · ${event.action ?? ''} · ${event.document_key ?? ''} · ${event.actor ?? ''}`;
         return li;
       }));
-    } catch { get('history-list')?.replaceChildren(); get('history-list')?.textContent = 'No se pudo leer la actividad.'; }
+    } catch { 
+      const histEl = get('history-list');
+      if (histEl) { histEl.replaceChildren(); histEl.textContent = 'No se pudo leer la actividad.'; }
+    }
   }
 
   async function selectDocument(key) {
@@ -280,7 +258,11 @@
         button.setAttribute('aria-current', button.dataset.key === key ? 'page' : 'false');
       });
       status('');
-    } catch (reason) { status(reason.message); get('admin-editor')?.hidden = true; }
+    } catch (reason) { 
+      status(reason.message); 
+      const ed = get('admin-editor');
+      if (ed) ed.hidden = true; 
+    }
   }
 
   async function refreshList() {

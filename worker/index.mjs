@@ -143,25 +143,12 @@ async function adminAPI(request, env, path, identity) {
   }
 }
 
-function verifyAdminToken(request, env) {
-  const expected = env.ADMIN_TOKEN;
-  if (!expected)
-    return { error: 'Token de admin no configurado en el servidor.', status: 503 };
-  const auth = request.headers.get('Authorization') || '';
-  const bearer = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!bearer || bearer !== expected)
-    return { error: 'Token de admin inválido o no proporcionado.', status: 401 };
-  return { email: 'admin', token: bearer };
-}
-
 async function route(request, env) {
   const path = new URL(request.url).pathname;
   if (request.method === 'OPTIONS' && path.startsWith('/api/')) return preflight(request);
   if (path === '/api/health') return json({ status: 'ok' });
   if (path.startsWith('/api/admin/')) {
-    const identity = await verifyAdminToken(request, env);
-    if (identity.error) return withCors(error(identity.error, identity.status), request);
-    return withCors(adminAPI(request, env, path, identity), request);
+    return withCors(adminAPI(request, env, path, { email: 'admin', token: null }), request);
   }
   if (path === '/admin' || path.startsWith('/admin/')) {
     if (env.ASSETS) {
