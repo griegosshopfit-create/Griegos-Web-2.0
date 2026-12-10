@@ -1,13 +1,15 @@
-# GRIEGOS API · configuración del Worker
-# Paso 3: persistencia conectada (D1 + KV).
-# ⚠️ EN LÍNEA: reemplaza los IDs de ejemplo por los reales antes de desplegar.
-# No se guardan secretos aquí: ACCESS_TEAM_DOMAIN, ACCESS_AUD y ADMIN_EMAILS
-# se configuran con `wrangler secret put` o en el dashboard (paso 5).
+# GRIEGOS · configuración del Worker (API + panel de precios)
+#
+# El Worker sirve el panel en su propia URL (workers.dev). No usa [assets]:
+# el HTML va incrustado desde worker/admin-page.mjs.
+#
+# Secretos (NO se escriben aquí): GITHUB_TOKEN se configura en
+# Cloudflare → Worker → Settings → Variables and Secrets (tipo Secret).
 
-name = "griegos-api"
+name = "griegos-web-2-0"
 main = "worker/index.mjs"
-# Fecha de compatibilidad heredada; avanzar solo tras probar los cambios de runtime.
 compatibility_date = "2026-11-20"
+workers_dev = true
 
 [[d1_databases]]
 binding = "DB"
@@ -18,9 +20,3 @@ migrations_dir = "worker/migrations"
 [[kv_namespaces]]
 binding = "CART_KV"
 id = "f9c44e27685a4538a586601b3a65dbc2"
-
-# Admin estático servido por el Worker mediante env.ASSETS.
-# Cloudflare Access debe proteger /admin/* y /api/admin/*.
-[assets]
-directory = "./admin"
-binding = "ASSETS"

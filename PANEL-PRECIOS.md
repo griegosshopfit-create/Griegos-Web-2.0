@@ -6,10 +6,8 @@ assets).
 
 ## URL
 
-El panel se abre desde la URL del Worker, por ejemplo:
-
 ```
-https://<tu-worker>.workers.dev/
+https://griegos-web-2-0.griegoss.workers.dev/
 ```
 
 También responde en `/admin`, `/admin/`, `/admin/index.html`, `/admin/productos.html`
@@ -29,11 +27,18 @@ En Cloudflare: **Workers & Pages → tu Worker → Settings → Variables and Se
 
 Después, **Deploy** del Worker.
 
+## Desplegar
+
+1. Subir el commit a `main` (GitHub Desktop → **Push origin**).
+2. Cloudflare compila y despliega el Worker (Workers Builds) o, si no está conectado,
+   usar **Deployments → Deploy** del último commit en el dashboard.
+3. Abrir la URL y comprobar `/api/health`.
+
 ## Verificar en 10 segundos
 
-1. `https://<tu-worker>.workers.dev/api/health`
+1. `https://griegos-web-2-0.griegoss.workers.dev/api/health`
    Debe responder `{"status":"ok",...,"githubToken":true}`.
-2. `https://<tu-worker>.workers.dev/api/admin/diag`
+2. `https://griegos-web-2-0.griegoss.workers.dev/api/admin/diag`
    Debe responder `{"ok":true,"count":64,...}`.
 
 Si el primero da 404, el Worker desplegado no tiene este código.
