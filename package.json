@@ -10,7 +10,7 @@
     "test:odyssey": "node scripts/test-odyssey-sport.cjs",
     "test:calculators": "node scripts/test-odyssey-calculators.cjs",
     "test:admin": "node --test worker/test.mjs && node scripts/test-admin-ui.cjs",
-    "test:panel": "node --test worker/test-admin-panel.mjs",
+    "test:panel": "node scripts/embed-admin.cjs --check && node scripts/test-panel-flow.cjs && node --test worker/test-admin-panel.mjs",
     "panel:embed": "node scripts/embed-admin.cjs",
     "test:visual": "node scripts/test-visual.cjs",
     "test:export": "node scripts/test-public-export.cjs",

@@ -16,16 +16,30 @@ y `/precios`. Todas muestran el mismo panel.
 > El panel **no** funciona desde `*.pages.dev`: allí no existe `/api/admin/products`.
 > Si se abre desde Pages, muestra una copia local de los 64 productos en modo lectura.
 
-## Requisito único: el secreto GITHUB_TOKEN
+## Secretos del Worker
 
 En Cloudflare: **Workers & Pages → tu Worker → Settings → Variables and Secrets → Add**
 
-- Tipo: **Secret**
-- Nombre: `GITHUB_TOKEN`
-- Valor: token de GitHub con permiso **Contents: Read and write** sobre
-  `griegosshopfit-create/Griegos-Web-2.0`.
+| Nombre | Tipo | Valor |
+| --- | --- | --- |
+| `GITHUB_TOKEN` | Secret | token de GitHub con **Contents: Read and write** sobre `griegosshopfit-create/Griegos-Web-2.0` |
+| `ADMIN_KEY` | Secret | clave larga para entrar al panel (ver más abajo) |
 
-Después, **Deploy** del Worker.
+Después, **Deploy** del Worker. Sin `GITHUB_TOKEN` el panel no puede leer ni guardar.
+Sin `ADMIN_KEY` funciona, pero avisa de que está abierto.
+
+## Proteger el panel con clave (recomendado)
+
+Sin clave, cualquiera que tenga la URL puede cambiar precios. Para cerrarlo:
+
+1. Cloudflare → Workers & Pages → tu Worker → Settings → Variables and Secrets → Add.
+2. Tipo **Secret**, nombre `ADMIN_KEY`, valor: una clave larga (40 caracteres aleatorios).
+3. **Deploy**.
+4. Abre el panel: pedirá la clave. Se guarda solo en esa pestaña y el botón **Salir** la borra.
+5. `/api/health` debe mostrar `"adminKey":true`.
+
+El `GITHUB_TOKEN` no sirve como clave del panel y no debe escribirse nunca en el
+navegador. La clave se compara en el Worker con SHA-256, no viaja en el HTML.
 
 ## Desplegar
 
@@ -37,7 +51,7 @@ Después, **Deploy** del Worker.
 ## Verificar en 10 segundos
 
 1. `https://griegos-web-2-0.griegoss.workers.dev/api/health`
-   Debe responder `{"status":"ok",...,"githubToken":true}`.
+   Debe responder `{"status":"ok",...,"githubToken":true,"adminKey":true}`.
 2. `https://griegos-web-2-0.griegoss.workers.dev/api/admin/diag`
    Debe responder `{"ok":true,"count":64,...}`.
 
@@ -71,6 +85,8 @@ sea UTF-8 y que la copia local de productos tenga los 64 artículos.
 Pruebas:
 
 ```powershell
+node scripts/embed-admin.cjs --check
+node scripts/test-panel-flow.cjs
 node --test worker/test-admin-panel.mjs
 ```
 

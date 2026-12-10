@@ -48,6 +48,16 @@ const generated =
   '// No editar a mano: cambia admin/productos.html y vuelve a ejecutar el script.\n' +
   'export const ADMIN_HTML = ' + JSON.stringify(withFallback) + ';\n';
 
+if (process.argv.includes('--check')) {
+  const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
+  if (current.replace(/\r\n/g, '\n') !== generated.replace(/\r\n/g, '\n')) {
+    console.error('worker/admin-page.mjs está desactualizado: ejecuta "node scripts/embed-admin.cjs".');
+    process.exit(1);
+  }
+  console.log('worker/admin-page.mjs está actualizado respecto a admin/productos.html.');
+  process.exit(0);
+}
+
 fs.writeFileSync(target, generated, 'utf8');
 
 // Verificación 4: el módulo generado se puede importar y devuelve el mismo HTML.

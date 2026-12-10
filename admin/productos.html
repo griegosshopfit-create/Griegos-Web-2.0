@@ -62,6 +62,45 @@
   .btn:disabled { opacity: .45; cursor: not-allowed; }
   .btn.ghost { background: transparent; color: var(--text); border-color: var(--line); }
   .btn.ghost:hover:not(:disabled) { border-color: var(--accent); background: rgba(192, 57, 43, .12); }
+  .login {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(11, 12, 16, .97);
+    padding: 20px;
+  }
+  .login[hidden] { display: none; }
+  .login-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .login-brand { letter-spacing: 4px; font-weight: 700; font-size: .8rem; color: var(--muted); }
+  .login-card h1 { font-size: 1.15rem; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+  .login-card p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .login-card input {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font: inherit;
+    padding: 11px 12px;
+    border-radius: 6px;
+    outline: none;
+  }
+  .login-card input:focus { border-color: var(--accent); }
+  .login-card .btn { width: 100%; }
+  .login-card small { color: #62687a; font-size: .75rem; }
+  .login-error { color: #ff9b95 !important; font-size: .82rem !important; }
   .status {
     font-size: .8rem;
     padding: 5px 10px;
@@ -179,10 +218,23 @@
 </style>
 </head>
 <body>
+<div id="login" class="login" hidden>
+  <form id="login-form" class="login-card" autocomplete="off">
+    <div class="login-brand">GRIEGOS</div>
+    <h1>Panel de precios</h1>
+    <p>Introduce la clave del panel para continuar.</p>
+    <input id="login-key" type="password" placeholder="Clave del panel" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar</button>
+    <p id="login-error" class="login-error" hidden></p>
+    <small>La clave se guarda solo en esta pestaña y se borra al cerrarla.</small>
+  </form>
+</div>
+
 <header>
   <div class="brand"><strong>GRIEGOS</strong><span>Panel de precios</span></div>
   <div class="actions">
     <span id="status" class="status">Cargando…</span>
+    <button id="logout" class="btn ghost" type="button" hidden>Salir</button>
     <button id="reload" class="btn ghost" type="button">Recargar</button>
     <button id="save" class="btn" type="button" disabled>Guardar en GitHub</button>
   </div>
@@ -242,9 +294,29 @@
     save: document.getElementById('save'),
     save2: document.getElementById('save2'),
     reload: document.getElementById('reload'),
+    logout: document.getElementById('logout'),
     hint: document.getElementById('hint'),
-    foot: document.getElementById('foot')
+    foot: document.getElementById('foot'),
+    login: document.getElementById('login'),
+    loginForm: document.getElementById('login-form'),
+    loginKey: document.getElementById('login-key'),
+    loginError: document.getElementById('login-error')
   };
+
+  var STORAGE_KEY = 'griegos_admin_key';
+
+  function readKey() {
+    try { return window.sessionStorage.getItem(STORAGE_KEY) || ''; } catch (error) { return ''; }
+  }
+
+  function saveKey(value) {
+    try {
+      if (value) window.sessionStorage.setItem(STORAGE_KEY, value);
+      else window.sessionStorage.removeItem(STORAGE_KEY);
+    } catch (error) { /* sin almacenamiento: la clave dura solo la página */ }
+    state.key = value || '';
+    els.logout.hidden = !state.key;
+  }
 
   var state = {
     products: [],
@@ -252,9 +324,28 @@
     loading: false,
     saving: false,
     offline: false,
+    key: readKey(),
+    pendingSave: false,
     query: '',
     category: ''
   };
+
+  function showLogin(message) {
+    els.loginError.textContent = message || '';
+    els.loginError.hidden = !message;
+    els.login.hidden = false;
+    window.setTimeout(function () { els.loginKey.focus(); }, 30);
+  }
+
+  function hideLogin() {
+    els.login.hidden = true;
+    els.loginError.hidden = true;
+    els.loginError.textContent = '';
+  }
+
+  function needsKey(result) {
+    return result.response.status === 401 && result.body && result.body.auth === 'required';
+  }
 
   function productKey(product) {
     return (product.name || '') + ' ' + (product.brand || '') + ' ' + (product.id || '') + ' ' +
@@ -420,7 +511,10 @@
   }
 
   function request(path, options) {
-    return fetch(API + path, options || {});
+    var settings = Object.assign({}, options || {});
+    settings.headers = Object.assign({}, settings.headers || {});
+    if (state.key) settings.headers['X-Admin-Key'] = state.key;
+    return fetch(API + path, settings);
   }
 
   function load() {
@@ -437,20 +531,33 @@
           .then(function (body) { return { response: response, body: body }; });
       })
       .then(function (result) {
+        if (needsKey(result)) {
+          var hadKey = Boolean(state.key);
+          saveKey('');
+          setStatus('Clave requerida', 'err');
+          showLogin(hadKey ? 'Clave incorrecta. Inténtalo de nuevo.' : '');
+          return;
+        }
         if (!result.response.ok) {
           throw new Error(explain(result.body.error, result.response.status));
         }
         var products = Array.isArray(result.body.products) ? result.body.products : [];
         if (!products.length) throw new Error('GitHub devolvió 0 productos.');
 
+        hideLogin();
         state.products = products;
         state.snapshot = JSON.stringify(products);
         state.offline = false;
         fillCategories();
         render();
         setStatus(products.length + ' productos', 'ok');
-        showNotice('ok', 'Catálogo cargado desde GitHub.',
-          'Editado desde data/products.js. Edita un precio y pulsa Guardar.');
+        if (result.body.protected === false) {
+          showNotice('warn', 'El panel no tiene clave.',
+            'Cualquiera con este enlace puede cambiar precios. Configura el secreto ADMIN_KEY en Cloudflare para protegerlo.');
+        } else {
+          showNotice('ok', 'Catálogo cargado desde GitHub.',
+            'Editado desde data/products.js. Edita un precio y pulsa Guardar.');
+        }
         els.foot.textContent = 'Repositorio: ' + (result.body.repo || '—') +
           ' · Archivo: ' + (result.body.path || 'data/products.js') +
           ' · Commit: ' + (result.body.sha ? result.body.sha.slice(0, 7) : '—');
@@ -504,9 +611,18 @@
           .then(function (body) { return { response: response, body: body }; });
       })
       .then(function (result) {
+        if (needsKey(result)) {
+          var hadKey = Boolean(state.key);
+          saveKey('');
+          state.pendingSave = true;
+          setStatus('Clave requerida', 'err');
+          showLogin(hadKey ? 'Clave incorrecta. Inténtalo de nuevo.' : '');
+          return;
+        }
         if (!result.response.ok) {
           throw new Error(explain(result.body.error, result.response.status));
         }
+        state.pendingSave = false;
         state.snapshot = JSON.stringify(state.products);
         setStatus('Guardado ✓', 'ok');
         showNotice('ok', 'Precios guardados en GitHub.',
@@ -537,6 +653,29 @@
   els.save.addEventListener('click', save);
   els.save2.addEventListener('click', save);
   els.reload.addEventListener('click', load);
+
+  els.loginForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var value = els.loginKey.value.trim();
+    if (!value) return;
+    saveKey(value);
+    els.loginKey.value = '';
+    hideLogin();
+    if (state.pendingSave && isDirty()) {
+      state.pendingSave = false;
+      save();
+    } else {
+      state.pendingSave = false;
+      load();
+    }
+  });
+
+  els.logout.addEventListener('click', function () {
+    saveKey('');
+    window.location.reload();
+  });
+
+  els.logout.hidden = !state.key;
 
   window.addEventListener('beforeunload', function (event) {
     if (!isDirty()) return;

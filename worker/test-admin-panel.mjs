@@ -50,6 +50,7 @@ test('el Worker sirve el panel en / y /admin', async () => {
     const body = await response.text();
     assert.match(body, /Panel de precios/);
     assert.match(body, /Guardar en GitHub/);
+    assert.match(body, /id="login-form"/);
   }
 });
 
@@ -139,5 +140,42 @@ test('rechaza precios inválidos y listas vacías', async () => {
       body: JSON.stringify({ products: [{ id: 'x', name: 'Producto', price: -5 }] })
     }), { GITHUB_TOKEN: 'token-de-prueba' });
     assert.equal(invalid.status, 400);
+  });
+});
+
+test('con ADMIN_KEY exige la clave para leer y escribir', async () => {
+  const env = { GITHUB_TOKEN: 'token-de-prueba', ADMIN_KEY: 'clave-de-prueba' };
+  await withMock({ sha: 'sha-1' }, async () => {
+    const health = await (await handle(new Request('https://griegos.test/api/health'), env)).json();
+    assert.equal(health.adminKey, true);
+
+    const noKey = await handle(new Request('https://griegos.test/api/admin/products'), env);
+    assert.equal(noKey.status, 401);
+    assert.equal((await noKey.json()).auth, 'required');
+
+    const wrongKey = await handle(new Request('https://griegos.test/api/admin/products', {
+      headers: { 'X-Admin-Key': 'otra-clave' }
+    }), env);
+    assert.equal(wrongKey.status, 401);
+
+    const okKey = await handle(new Request('https://griegos.test/api/admin/products', {
+      headers: { 'X-Admin-Key': 'clave-de-prueba' }
+    }), env);
+    assert.equal(okKey.status, 200);
+    assert.equal((await okKey.json()).protected, true);
+
+    const deniedPut = await handle(new Request('https://griegos.test/api/admin/products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ products: [{ id: 'x', name: 'Producto', price: 1 }] })
+    }), env);
+    assert.equal(deniedPut.status, 401);
+
+    const okPut = await handle(new Request('https://griegos.test/api/admin/products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Key': 'clave-de-prueba' },
+      body: JSON.stringify({ products: [{ id: 'x', name: 'Producto', price: 1 }] })
+    }), env);
+    assert.equal(okPut.status, 200);
   });
 });

@@ -7,6 +7,7 @@ const GITHUB_REPO = 'griegosshopfit-create/Griegos-Web-2.0';
 const GITHUB_FILE = 'data/products.js';
 const GITHUB_BRANCH = 'main';
 const MAX_BODY_BYTES = 900000;
+const ADMIN_KEY_HEADER = 'X-Admin-Key';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -29,6 +30,33 @@ function html(body) {
       'Referrer-Policy': 'no-referrer'
     }
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Clave del panel (secreto ADMIN_KEY en Cloudflare)                   */
+/* ------------------------------------------------------------------ */
+
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function keysMatch(provided, expected) {
+  if (!provided || !expected) return false;
+  const [a, b] = await Promise.all([sha256Hex(String(provided)), sha256Hex(String(expected))]);
+  let difference = 0;
+  for (let index = 0; index < a.length; index++) difference |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  return difference === 0;
+}
+
+// Devuelve una respuesta 401 si hay clave configurada y no coincide.
+// Si ADMIN_KEY no está configurada, el panel queda abierto (se avisa en el panel).
+async function adminGate(request, env) {
+  if (!env.ADMIN_KEY) return null;
+  const provided = request.headers.get(ADMIN_KEY_HEADER) || '';
+  if (await keysMatch(provided, env.ADMIN_KEY)) return null;
+  return json({ error: 'Clave del panel requerida.', auth: 'required' }, 401);
 }
 
 /* ------------------------------------------------------------------ */
@@ -185,7 +213,8 @@ async function getAdminProducts(env) {
     count: products.length,
     repo: file.repo,
     path: file.path,
-    sha: file.sha
+    sha: file.sha,
+    protected: Boolean(env.ADMIN_KEY)
   });
 }
 
@@ -281,11 +310,17 @@ async function route(request, env) {
   if (request.method === 'GET' && isAdminPage(path)) return html(ADMIN_HTML);
 
   if (path === '/api/health') {
-    return withCors(json({ status: 'ok', service: 'griegos-api', githubToken: Boolean(env.GITHUB_TOKEN) }), request);
+    return withCors(json({
+      status: 'ok',
+      service: 'griegos-api',
+      githubToken: Boolean(env.GITHUB_TOKEN),
+      adminKey: Boolean(env.ADMIN_KEY)
+    }), request);
   }
 
   if (path === '/api/admin/diag') {
-    const base = { repo: GITHUB_REPO, path: GITHUB_FILE, branch: GITHUB_BRANCH, token: Boolean(env.GITHUB_TOKEN) };
+    const base = { repo: GITHUB_REPO, path: GITHUB_FILE, branch: GITHUB_BRANCH,
+      token: Boolean(env.GITHUB_TOKEN), adminKey: Boolean(env.ADMIN_KEY) };
     if (!env.GITHUB_TOKEN) {
       return withCors(json({ ...base, ok: false, error: 'Falta el secreto GITHUB_TOKEN en el Worker.' }, 503), request);
     }
@@ -300,6 +335,8 @@ async function route(request, env) {
 
   if (path === '/api/admin/products') {
     try {
+      const denied = await adminGate(request, env);
+      if (denied) return withCors(denied, request);
       if (request.method === 'GET') return withCors(await getAdminProducts(env), request);
       if (request.method === 'PUT') return withCors(await putAdminProducts(request, env), request);
       return withCors(error('Método no permitido.', 405), request);
