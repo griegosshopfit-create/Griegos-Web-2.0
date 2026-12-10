@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRIEGOS · Panel de precios</title>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --panel: #15161c;
+    --panel-2: #1c1d25;
+    --line: #2a2b35;
+    --text: #f2f2f4;
+    --muted: #9aa0ad;
+    --accent: #c0392b;
+    --accent-2: #e74c3c;
+    --ok: #1f8f4e;
+    --err: #a12622;
+    --warn: #b8860b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    padding-bottom: 120px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: rgba(11, 12, 16, 0.96);
+    border-bottom: 2px solid var(--accent);
+    backdrop-filter: blur(6px);
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand strong { font-size: 1.35rem; letter-spacing: 4px; text-transform: uppercase; }
+  .brand span { color: var(--muted); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .15s ease, opacity .15s ease;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-2); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--text); border-color: var(--line); }
+  .btn.ghost:hover:not(:disabled) { border-color: var(--accent); background: rgba(192, 57, 43, .12); }
+  .status {
+    font-size: .8rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .status.ok { border-color: var(--ok); color: #7fe0a8; }
+  .status.err { border-color: var(--err); color: #ff9b95; }
+  .status.busy { border-color: var(--warn); color: #f0c674; }
+  main { max-width: 1100px; margin: 0 auto; padding: 18px 20px; }
+  .notice {
+    display: none;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .notice.show { display: block; }
+  .notice.ok { border-color: var(--ok); background: rgba(31, 143, 78, .12); }
+  .notice.err { border-color: var(--err); background: rgba(161, 38, 34, .14); }
+  .notice.warn { border-color: var(--warn); background: rgba(184, 134, 11, .12); }
+  .notice strong { display: block; margin-bottom: 3px; }
+  .notice p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .notice a { color: #ffb3ad; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .toolbar input[type=search], .toolbar select {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font: inherit;
+    padding: 9px 12px;
+    border-radius: 6px;
+    outline: none;
+  }
+  .toolbar input[type=search] { flex: 1 1 240px; min-width: 180px; }
+  .toolbar input[type=search]:focus, .toolbar select:focus { border-color: var(--accent); }
+  .counter { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .tablewrap {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: .72rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  tbody td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255, 255, 255, .025); }
+  .name { font-weight: 600; }
+  .sku { color: var(--muted); font-family: ui-monospace, monospace; font-size: .74rem; margin-top: 2px; }
+  .cat { color: var(--muted); font-size: .85rem; }
+  .price { width: 130px; }
+  .price input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 6px;
+    text-align: right;
+    outline: none;
+  }
+  .price input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(192, 57, 43, .25); }
+  .changed input { border-color: var(--warn); color: #f0c674; }
+  .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+  .savebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: rgba(16, 17, 22, .97);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  .savebar .hint { color: var(--muted); font-size: .82rem; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 20px 20px; color: #62687a; font-size: .75rem; }
+  @media (max-width: 640px) {
+    header { padding: 12px 14px; }
+    main { padding: 14px; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tbody tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+    tbody td { border: none; padding: 4px 14px; }
+    tbody td.price { padding-top: 8px; width: 100%; }
+    .price input { width: 140px; text-align: left; }
+    .counter { width: 100%; margin-left: 0; }
+    .savebar { padding: 12px 14px; }
+    .savebar .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><strong>GRIEGOS</strong><span>Panel de precios</span></div>
+  <div class="actions">
+    <span id="status" class="status">Cargando…</span>
+    <button id="reload" class="btn ghost" type="button">Recargar</button>
+    <button id="save" class="btn" type="button" disabled>Guardar en GitHub</button>
+  </div>
+</header>
+
+<main>
+  <div id="notice" class="notice" role="status"></div>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Buscar por nombre, marca o ID…" autocomplete="off">
+    <select id="category" aria-label="Filtrar por categoría">
+      <option value="">Todas las categorías</option>
+    </select>
+    <span id="counter" class="counter">—</span>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th style="text-align:right">Precio (USD)</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" class="empty" hidden>No hay productos que coincidan con el filtro.</div>
+  </div>
+</main>
+
+<div class="savebar">
+  <span class="hint" id="hint">Los cambios se guardan en <code>data/products.js</code> de GitHub y Pages se actualiza solo.</span>
+  <button id="save2" class="btn" type="button" disabled>Guardar en GitHub</button>
+</div>
+
+<footer id="foot"></footer>
+
+<!-- Copia local de los productos (la rellena scripts/embed-admin.cjs).
+     Solo se usa si el Worker no puede leer data/products.js desde GitHub. -->
+<script id="fallback-data" type="application/json">null</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = ''; // este panel se sirve desde el mismo Worker
+
+  var els = {
+    rows: document.getElementById('rows'),
+    empty: document.getElementById('empty'),
+    status: document.getElementById('status'),
+    notice: document.getElementById('notice'),
+    counter: document.getElementById('counter'),
+    search: document.getElementById('search'),
+    category: document.getElementById('category'),
+    save: document.getElementById('save'),
+    save2: document.getElementById('save2'),
+    reload: document.getElementById('reload'),
+    hint: document.getElementById('hint'),
+    foot: document.getElementById('foot')
+  };
+
+  var state = {
+    products: [],
+    snapshot: '[]',
+    loading: false,
+    saving: false,
+    offline: false,
+    query: '',
+    category: ''
+  };
+
+  function productKey(product) {
+    return (product.name || '') + ' ' + (product.brand || '') + ' ' + (product.id || '') + ' ' +
+      (product.categoryLabel || product.category || '');
+  }
+
+  function isDirty() {
+    return JSON.stringify(state.products) !== state.snapshot;
+  }
+
+  function setStatus(label, kind) {
+    els.status.textContent = label;
+    els.status.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function showNotice(kind, title, detail, link) {
+    els.notice.className = 'notice show ' + kind;
+    els.notice.textContent = '';
+    var strong = document.createElement('strong');
+    strong.textContent = title;
+    els.notice.appendChild(strong);
+    if (detail) {
+      var p = document.createElement('p');
+      p.textContent = detail;
+      els.notice.appendChild(p);
+    }
+    if (link) {
+      var a = document.createElement('a');
+      a.href = link.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = link.label;
+      els.notice.appendChild(a);
+    }
+  }
+
+  function hideNotice() {
+    els.notice.className = 'notice';
+  }
+
+  function updateButtons() {
+    var disabled = state.loading || state.saving || state.offline || !isDirty();
+    els.save.disabled = disabled;
+    els.save2.disabled = disabled;
+    els.reload.disabled = state.loading || state.saving;
+    els.save.textContent = state.saving ? 'Guardando…' : 'Guardar en GitHub';
+    els.save2.textContent = els.save.textContent;
+    if (!state.loading && !state.saving) {
+      els.hint.textContent = isDirty()
+        ? 'Tienes cambios sin guardar.'
+        : 'Los cambios se guardan en data/products.js de GitHub y Pages se actualiza solo.';
+    }
+  }
+
+  function visibleRows() {
+    var query = state.query.trim().toLowerCase();
+    var list = [];
+    for (var i = 0; i < state.products.length; i++) {
+      var product = state.products[i];
+      if (state.category && (product.categoryLabel || product.category) !== state.category) continue;
+      if (query && productKey(product).toLowerCase().indexOf(query) === -1) continue;
+      list.push({ index: i, product: product });
+    }
+    return list;
+  }
+
+  function render() {
+    var fragment = document.createDocumentFragment();
+    var list = visibleRows();
+
+    list.forEach(function (entry) {
+      var product = entry.product;
+      var tr = document.createElement('tr');
+      tr.dataset.index = String(entry.index);
+
+      var tdName = document.createElement('td');
+      var name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = product.name || '(sin nombre)';
+      var sku = document.createElement('div');
+      sku.className = 'sku';
+      sku.textContent = product.id || '';
+      tdName.appendChild(name);
+      tdName.appendChild(sku);
+
+      var tdCat = document.createElement('td');
+      tdCat.className = 'cat';
+      tdCat.textContent = product.categoryLabel || product.category || '—';
+
+      var tdPrice = document.createElement('td');
+      tdPrice.className = 'price';
+      var input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = '0.01';
+      input.inputMode = 'decimal';
+      input.value = String(product.price);
+      input.setAttribute('aria-label', 'Precio de ' + (product.name || product.id));
+      input.addEventListener('input', function () {
+        var value = Number(input.value);
+        if (input.value === '' || !isFinite(value) || value < 0) {
+          tr.classList.add('changed');
+          return;
+        }
+        state.products[entry.index].price = value;
+        tr.classList.add('changed');
+        setStatus('Cambios sin guardar', 'busy');
+        updateButtons();
+      });
+
+      tdPrice.appendChild(input);
+      tr.appendChild(tdName);
+      tr.appendChild(tdCat);
+      tr.appendChild(tdPrice);
+      fragment.appendChild(tr);
+    });
+
+    els.rows.textContent = '';
+    els.rows.appendChild(fragment);
+    els.empty.hidden = list.length !== 0;
+
+    var total = state.products.length;
+    els.counter.textContent = list.length === total
+      ? total + ' productos'
+      : list.length + ' de ' + total + ' productos';
+  }
+
+  function fillCategories() {
+    var seen = {};
+    var labels = [];
+    state.products.forEach(function (product) {
+      var label = product.categoryLabel || product.category;
+      if (!label || seen[label]) return;
+      seen[label] = true;
+      labels.push(label);
+    });
+    labels.sort(function (a, b) { return a.localeCompare(b, 'es'); });
+
+    while (els.category.options.length > 1) els.category.remove(1);
+    labels.forEach(function (label) {
+      var option = document.createElement('option');
+      option.value = label;
+      option.textContent = label;
+      els.category.appendChild(option);
+    });
+  }
+
+  function explain(message, status) {
+    if (status === 503) return message || 'Falta el secreto GITHUB_TOKEN en el Worker.';
+    if (status === 401 || status === 403) return message || 'El GITHUB_TOKEN no es válido o no tiene permiso.';
+    return message || 'Error inesperado.';
+  }
+
+  function readFallback() {
+    var node = document.getElementById('fallback-data');
+    if (!node) return [];
+    try {
+      var data = JSON.parse(node.textContent || 'null');
+      return Array.isArray(data) ? data : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function request(path, options) {
+    return fetch(API + path, options || {});
+  }
+
+  function load() {
+    if (state.loading) return;
+    if (isDirty() && !window.confirm('Hay cambios sin guardar. ¿Descartarlos y recargar?')) return;
+
+    state.loading = true;
+    updateButtons();
+    setStatus('Conectando…', 'busy');
+
+    request('/api/admin/products', { cache: 'no-store' })
+      .then(function (response) {
+        return response.json().catch(function () { return {}; })
+          .then(function (body) { return { response: response, body: body }; });
+      })
+      .then(function (result) {
+        if (!result.response.ok) {
+          throw new Error(explain(result.body.error, result.response.status));
+        }
+        var products = Array.isArray(result.body.products) ? result.body.products : [];
+        if (!products.length) throw new Error('GitHub devolvió 0 productos.');
+
+        state.products = products;
+        state.snapshot = JSON.stringify(products);
+        state.offline = false;
+        fillCategories();
+        render();
+        setStatus(products.length + ' productos', 'ok');
+        showNotice('ok', 'Catálogo cargado desde GitHub.',
+          'Editado desde data/products.js. Edita un precio y pulsa Guardar.');
+        els.foot.textContent = 'Repositorio: ' + (result.body.repo || '—') +
+          ' · Archivo: ' + (result.body.path || 'data/products.js') +
+          ' · Commit: ' + (result.body.sha ? result.body.sha.slice(0, 7) : '—');
+      })
+      .catch(function (error) {
+        var fallback = readFallback();
+        if (fallback.length) {
+          state.products = fallback;
+          state.snapshot = JSON.stringify(fallback);
+          state.offline = true;
+          fillCategories();
+          render();
+          setStatus(fallback.length + ' productos (sin conexión)', 'err');
+          showNotice('warn', 'No se pudo leer GitHub: se muestra una copia local.',
+            error.message + ' No se puede guardar hasta que el panel conecte. Abre esta página desde la URL del Worker (workers.dev), no desde Pages.');
+        } else {
+          setStatus('Sin conexión', 'err');
+          showNotice('err', 'No se pudo cargar el catálogo.',
+            error.message + ' Abre esta página desde la URL del Worker (workers.dev), no desde Pages.');
+        }
+      })
+      .then(function () {
+        state.loading = false;
+        updateButtons();
+      });
+  }
+
+  function save() {
+    if (state.saving || !isDirty()) return;
+
+    var invalid = state.products.some(function (product) {
+      var price = Number(product.price);
+      return !isFinite(price) || price < 0;
+    });
+    if (invalid) {
+      showNotice('err', 'Hay precios inválidos.', 'Corrige los campos marcados antes de guardar.');
+      return;
+    }
+
+    state.saving = true;
+    updateButtons();
+    setStatus('Guardando…', 'busy');
+
+    request('/api/admin/products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ products: state.products })
+    })
+      .then(function (response) {
+        return response.json().catch(function () { return {}; })
+          .then(function (body) { return { response: response, body: body }; });
+      })
+      .then(function (result) {
+        if (!result.response.ok) {
+          throw new Error(explain(result.body.error, result.response.status));
+        }
+        state.snapshot = JSON.stringify(state.products);
+        setStatus('Guardado ✓', 'ok');
+        showNotice('ok', 'Precios guardados en GitHub.',
+          'Cloudflare Pages publicará el cambio en la tienda en 1–2 minutos.',
+          result.body.commitUrl ? { url: result.body.commitUrl, label: 'Ver el commit en GitHub' } : null);
+      })
+      .catch(function (error) {
+        setStatus('Error al guardar', 'err');
+        showNotice('err', 'No se pudo guardar.', error.message);
+      })
+      .then(function () {
+        state.saving = false;
+        updateButtons();
+        render();
+      });
+  }
+
+  els.search.addEventListener('input', function () {
+    state.query = els.search.value;
+    render();
+  });
+
+  els.category.addEventListener('change', function () {
+    state.category = els.category.value;
+    render();
+  });
+
+  els.save.addEventListener('click', save);
+  els.save2.addEventListener('click', save);
+  els.reload.addEventListener('click', load);
+
+  window.addEventListener('beforeunload', function (event) {
+    if (!isDirty()) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+
+  updateButtons();
+  load();
+})();
+</script>
+</body>
+</html>

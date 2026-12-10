@@ -1,9 +1,12 @@
 import { readCart, writeCart, clearCart } from './cart.mjs';
 import { getSession, withSession, cartSubtotal, normalizeCartItems, validateOrder, buildWhatsappUrl } from './contract.mjs';
 import { withCors, preflight } from './cors.mjs';
+import { ADMIN_HTML } from './admin-page.mjs';
 
 const GITHUB_REPO = 'griegosshopfit-create/Griegos-Web-2.0';
 const GITHUB_FILE = 'data/products.js';
+const GITHUB_BRANCH = 'main';
+const MAX_BODY_BYTES = 900000;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -16,77 +19,216 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 const error = (message, status) => json({ error: message }, status);
 const now = () => new Date().toISOString();
 
-function toBase64(str) {
-  return btoa(unescape(encodeURIComponent(str)));
+function html(body) {
+  return new Response(body, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store, max-age=0',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer'
+    }
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Base64 UTF-8 (sin unescape/encodeURIComponent: no corrompe acentos) */
+/* ------------------------------------------------------------------ */
+
+function toBase64Utf8(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  const chunk = 0x8000;
+  for (let index = 0; index < bytes.length; index += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(index, index + chunk));
+  }
+  return btoa(binary);
+}
+
+function fromBase64Utf8(base64) {
+  const binary = atob(String(base64).replace(/\s+/g, ''));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
+
+/* ------------------------------------------------------------------ */
+/* GitHub                                                              */
+/* ------------------------------------------------------------------ */
+
+function githubError(status, detail) {
+  if (status === 401) return 'El GITHUB_TOKEN no es válido o expiró.';
+  if (status === 403) return 'El GITHUB_TOKEN no tiene permiso para leer/escribir en el repositorio.';
+  if (status === 404) return 'El repositorio o el archivo data/products.js no existen, o el token no tiene acceso.';
+  if (status === 409) return 'El archivo cambió en GitHub mientras editabas. Recarga el panel y vuelve a guardar.';
+  if (status === 422) return 'GitHub rechazó el cambio. Revisa el token y el archivo data/products.js.';
+  return 'GitHub respondió con error ' + status + (detail ? ': ' + detail : '.');
 }
 
 async function githubRequest(env, method, path, body) {
   const token = env.GITHUB_TOKEN;
-  if (!token) throw Object.assign(new Error('GITHUB_TOKEN no configurado en el Worker.'), { status: 503 });
+  if (!token) {
+    throw Object.assign(new Error('Falta el secreto GITHUB_TOKEN en el Worker. Configúralo en Cloudflare → Worker → Settings → Variables and Secrets.'), { status: 503 });
+  }
   const headers = {
     'Authorization': 'Bearer ' + token,
     'Accept': 'application/vnd.github+json',
-    'User-Agent': 'griegos-admin'
+    'User-Agent': 'griegos-admin',
+    'X-GitHub-Api-Version': '2022-11-28'
   };
   if (body) headers['Content-Type'] = 'application/json';
-  const res = await fetch('https://api.github.com' + path, {
-    method, headers, body: body ? JSON.stringify(body) : undefined
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw Object.assign(new Error('GitHub API ' + res.status + ': ' + text), { status: res.status >= 400 && res.status < 500 ? 400 : 502 });
-  }
-  return res.json();
-}
 
-async function updateProductsOnGitHub(request, env) {
-  const input = await readJSON(request);
-  if (!input || !Array.isArray(input.products)) {
-    return error('Se esperaba { products: [...] }', 400);
-  }
-  const products = input.products;
-
-  let fileInfo;
+  let response;
   try {
-    fileInfo = await githubRequest(env, 'GET', '/repos/' + GITHUB_REPO + '/contents/' + GITHUB_FILE);
-  } catch (e) {
-    return error('No se pudo leer products.js en GitHub: ' + e.message, 502);
-  }
-
-  const sha = fileInfo.sha;
-  const currentContent = unescape(encodeURIComponent(atob(fileInfo.content)));
-
-  const newContent = currentContent.replace(
-    /window\.GRIEGOS_PRODUCTS\s*=\s*\[[\s\S]*?\];/,
-    'window.GRIEGOS_PRODUCTS = ' + JSON.stringify(products, null, 2) + ';'
-  );
-
-  if (newContent === currentContent) {
-    return error('No se detectaron cambios en products.js.', 400);
-  }
-
-  const encodedContent = toBase64(newContent);
-
-  try {
-    await githubRequest(env, 'PUT', '/repos/' + GITHUB_REPO + '/contents/' + GITHUB_FILE, {
-      message: 'Actualizar productos desde panel admin GRIEGOS',
-      content: encodedContent,
-      sha: sha,
-      branch: 'main'
+    response = await fetch('https://api.github.com' + path, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined
     });
-  } catch (e) {
-    return error('No se pudo actualizar products.js en GitHub: ' + e.message, 502);
+  } catch (reason) {
+    throw Object.assign(new Error('No se pudo conectar con la API de GitHub: ' + (reason.message || reason)), { status: 502 });
   }
 
-  return json({ ok: true, message: 'products.js actualizado en GitHub. Pages se redeployará automáticamente.' });
+  if (!response.ok) {
+    let detail = '';
+    try {
+      const payload = await response.json();
+      detail = payload && payload.message ? String(payload.message) : '';
+    } catch { /* sin cuerpo JSON */ }
+    throw Object.assign(new Error(githubError(response.status, detail)), { status: response.status === 401 || response.status === 403 || response.status === 404 || response.status === 409 ? 400 : 502, githubStatus: response.status });
+  }
+
+  return response.json();
 }
+
+async function readProductsFromGitHub(env) {
+  const file = await githubRequest(env, 'GET', '/repos/' + GITHUB_REPO + '/contents/' + GITHUB_FILE + '?ref=' + GITHUB_BRANCH);
+  if (!file || !file.content) throw Object.assign(new Error('data/products.js está vacío en GitHub.'), { status: 502 });
+  let text;
+  try {
+    text = fromBase64Utf8(file.content);
+  } catch {
+    throw Object.assign(new Error('data/products.js no está en UTF-8 válido.'), { status: 502 });
+  }
+  return { text, sha: file.sha, repo: GITHUB_REPO, path: GITHUB_FILE };
+}
+
+function locateProductsArray(text) {
+  const marker = text.indexOf('GRIEGOS_PRODUCTS');
+  if (marker < 0) throw Object.assign(new Error('data/products.js no contiene window.GRIEGOS_PRODUCTS.'), { status: 502 });
+  const open = text.indexOf('[', marker);
+  if (open < 0) throw Object.assign(new Error('data/products.js no contiene un arreglo de productos.'), { status: 502 });
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = open; index < text.length; index++) {
+    const character = text[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === '"') inString = false;
+      continue;
+    }
+    if (character === '"') inString = true;
+    else if (character === '[') depth++;
+    else if (character === ']') {
+      depth--;
+      if (depth === 0) return { start: open, end: index };
+    }
+  }
+  throw Object.assign(new Error('No se pudo encontrar el cierre del arreglo en data/products.js.'), { status: 502 });
+}
+
+function parseProducts(text) {
+  const { start, end } = locateProductsArray(text);
+  let products;
+  try {
+    products = JSON.parse(text.slice(start, end + 1));
+  } catch {
+    throw Object.assign(new Error('data/products.js no se pudo leer como JSON.'), { status: 502 });
+  }
+  if (!Array.isArray(products)) throw Object.assign(new Error('data/products.js no es un arreglo.'), { status: 502 });
+  return products;
+}
+
+function validateProducts(products) {
+  if (!Array.isArray(products)) throw Object.assign(new Error('Se esperaba { products: [...] }.'), { status: 400 });
+  if (!products.length) throw Object.assign(new Error('La lista de productos está vacía.'), { status: 400 });
+  if (products.length > 2000) throw Object.assign(new Error('Demasiados productos.'), { status: 413 });
+
+  const ids = new Set();
+  products.forEach((product, index) => {
+    if (!product || typeof product !== 'object' || Array.isArray(product))
+      throw Object.assign(new Error(`El producto #${index + 1} no es un objeto válido.`), { status: 400 });
+    if (typeof product.id !== 'string' || !product.id.trim())
+      throw Object.assign(new Error(`El producto #${index + 1} no tiene id.`), { status: 400 });
+    if (typeof product.name !== 'string' || !product.name.trim())
+      throw Object.assign(new Error(`El producto #${index + 1} no tiene nombre.`), { status: 400 });
+    if (ids.has(product.id))
+      throw Object.assign(new Error(`Hay dos productos con el mismo id: ${product.id}.`), { status: 400 });
+    ids.add(product.id);
+    const price = Number(product.price);
+    if (!Number.isFinite(price) || price < 0)
+      throw Object.assign(new Error(`El precio de "${product.name}" no es válido.`), { status: 400 });
+    product.price = price;
+  });
+
+  return products;
+}
+
+async function getAdminProducts(env) {
+  const file = await readProductsFromGitHub(env);
+  const products = parseProducts(file.text);
+  return json({
+    products,
+    count: products.length,
+    repo: file.repo,
+    path: file.path,
+    sha: file.sha
+  });
+}
+
+async function putAdminProducts(request, env) {
+  const input = await readJSON(request);
+  const products = validateProducts(input && input.products);
+
+  const file = await readProductsFromGitHub(env);
+  const current = parseProducts(file.text);
+  if (JSON.stringify(current) === JSON.stringify(products)) {
+    return json({ ok: true, unchanged: true, count: products.length, sha: file.sha, message: 'No había cambios que guardar.' });
+  }
+
+  const { start, end } = locateProductsArray(file.text);
+  const nextText = file.text.slice(0, start) + JSON.stringify(products, null, 2) + file.text.slice(end + 1);
+
+  const result = await githubRequest(env, 'PUT', '/repos/' + GITHUB_REPO + '/contents/' + GITHUB_FILE, {
+    message: 'Actualizar precios desde el panel GRIEGOS (' + products.length + ' productos)',
+    content: toBase64Utf8(nextText),
+    sha: file.sha,
+    branch: GITHUB_BRANCH
+  });
+
+  return json({
+    ok: true,
+    count: products.length,
+    sha: result && result.commit ? result.commit.sha : null,
+    commitUrl: result && result.commit ? result.commit.html_url : null,
+    message: 'data/products.js actualizado en GitHub.'
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilidades                                                          */
+/* ------------------------------------------------------------------ */
 
 async function readJSON(request) {
   if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))
     throw Object.assign(new Error('Usa application/json.'), { status: 415 });
-  const size = Number(request.headers.get('Content-Length') || 0);
-  if (size > 900000) throw Object.assign(new Error('Documento demasiado grande.'), { status: 413 });
+  const declared = Number(request.headers.get('Content-Length') || 0);
+  if (declared > MAX_BODY_BYTES) throw Object.assign(new Error('Documento demasiado grande.'), { status: 413 });
   if (!request.body) throw Object.assign(new Error('Falta el documento.'), { status: 400 });
+
   const reader = request.body.getReader();
   const chunks = [];
   let length = 0;
@@ -94,7 +236,7 @@ async function readJSON(request) {
     const { done, value } = await reader.read();
     if (done) break;
     length += value.byteLength;
-    if (length > 900000) {
+    if (length > MAX_BODY_BYTES) {
       await reader.cancel();
       throw Object.assign(new Error('Documento demasiado grande.'), { status: 413 });
     }
@@ -102,9 +244,15 @@ async function readJSON(request) {
   }
   const bytes = new Uint8Array(length);
   let offset = 0;
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  try { return JSON.parse(new TextDecoder().decode(bytes)); }
-  catch { throw Object.assign(new Error('JSON inválido.'), { status: 400 }); }
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    throw Object.assign(new Error('JSON inválido.'), { status: 400 });
+  }
 }
 
 async function publishedDocument(env, key) {
@@ -115,13 +263,53 @@ async function publishedDocument(env, key) {
   return { value: JSON.parse(row.published_json), version: row.version, publishedAt: row.published_at };
 }
 
+/* ------------------------------------------------------------------ */
+/* Rutas                                                               */
+/* ------------------------------------------------------------------ */
+
+function isAdminPage(path) {
+  return path === '/' || path === '/admin' || path === '/admin/' ||
+    path === '/admin/index.html' || path === '/admin/productos.html' || path === '/precios';
+}
+
 async function route(request, env) {
   const path = new URL(request.url).pathname;
+
   if (request.method === 'OPTIONS' && path.startsWith('/api/')) return preflight(request);
-  if (path === '/api/health') return withCors(json({ status: 'ok' }), request);
-  if (path === '/api/admin/products' && request.method === 'PUT') {
-    return withCors(await updateProductsOnGitHub(request, env), request);
+  if (path === '/favicon.ico') return new Response(null, { status: 204 });
+
+  if (request.method === 'GET' && isAdminPage(path)) return html(ADMIN_HTML);
+
+  if (path === '/api/health') {
+    return withCors(json({ status: 'ok', service: 'griegos-api', githubToken: Boolean(env.GITHUB_TOKEN) }), request);
   }
+
+  if (path === '/api/admin/diag') {
+    const base = { repo: GITHUB_REPO, path: GITHUB_FILE, branch: GITHUB_BRANCH, token: Boolean(env.GITHUB_TOKEN) };
+    if (!env.GITHUB_TOKEN) {
+      return withCors(json({ ...base, ok: false, error: 'Falta el secreto GITHUB_TOKEN en el Worker.' }, 503), request);
+    }
+    try {
+      const file = await readProductsFromGitHub(env);
+      const products = parseProducts(file.text);
+      return withCors(json({ ...base, ok: true, count: products.length, sha: file.sha }), request);
+    } catch (reason) {
+      return withCors(json({ ...base, ok: false, error: reason.message }, reason.status || 502), request);
+    }
+  }
+
+  if (path === '/api/admin/products') {
+    try {
+      if (request.method === 'GET') return withCors(await getAdminProducts(env), request);
+      if (request.method === 'PUT') return withCors(await putAdminProducts(request, env), request);
+      return withCors(error('Método no permitido.', 405), request);
+    } catch (reason) {
+      if (reason.status) return withCors(error(reason.message, reason.status), request);
+      console.error(JSON.stringify({ event: 'admin_products_error', message: String(reason.message || reason) }));
+      return withCors(error('No se pudo completar la operación.', 500), request);
+    }
+  }
+
   if (path.startsWith('/api/')) {
     try {
       const session = getSession(request);
@@ -175,6 +363,7 @@ async function route(request, env) {
       return error('No se pudo completar la operación.', 500);
     }
   }
+
   return error('Ruta no encontrada.', 404);
 }
 
