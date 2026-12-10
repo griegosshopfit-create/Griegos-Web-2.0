@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const API_BASE = ''; // mismo origen (Worker sirve admin y API)
+  const API_BASE = 'https://griegos-web-2-0.griegoss.workers.dev';
   const tbody = document.getElementById('tbody');
   const countEl = document.getElementById('count');
   const saveBtn = document.getElementById('saveBtn');
@@ -35,20 +35,18 @@
     tbody.innerHTML = '';
     products.forEach((p, i) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="font-family:monospace;font-size:0.8rem;">${p.id}</td>
-        <td>${p.name}</td>
-        <td>${p.categoryLabel || p.category}</td>
-        <td><input type="number" data-idx="${i}" value="${p.price}" min="0.01" step="0.01"></td>
-      `;
+      tr.innerHTML =
+        '<td style="font-family:monospace;font-size:0.8rem;">' + p.id + '</td>' +
+        '<td>' + p.name + '</td>' +
+        '<td>' + (p.categoryLabel || p.category) + '</td>' +
+        '<td><input type="number" data-idx="' + i + '" value="' + p.price + '" min="0.01" step="0.01"></td>';
       tbody.appendChild(tr);
     });
 
-    // eventos de cambio de precio
-    tbody.querySelectorAll('input[data-idx]').forEach(input => {
-      input.addEventListener('change', (e) => {
-        const idx = Number(e.target.dataset.idx);
-        const val = Number(e.target.value);
+    tbody.querySelectorAll('input[data-idx]').forEach(function(input) {
+      input.addEventListener('change', function(e) {
+        var idx = Number(e.target.dataset.idx);
+        var val = Number(e.target.value);
         if (!isNaN(val) && val > 0) products[idx].price = val;
       });
     });
@@ -60,13 +58,13 @@
       const res = await fetch(API_BASE + '/api/admin/products', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ products })
+        body: JSON.stringify({ products: products })
       });
       if (!res.ok) {
-        const txt = await res.text().catch(() => '');
+        var txt = await res.text().catch(function() { return ''; });
         throw new Error('Error ' + res.status + ': ' + txt);
       }
-      const result = await res.json();
+      var result = await res.json();
       showStatus(result.message || 'Guardado en GitHub. Pages se redeployará.', 'ok');
     } catch (e) {
       showStatus('Error: ' + e.message, 'err');
@@ -77,8 +75,7 @@
 
   saveBtn.addEventListener('click', save);
 
-  // iniciar
-  loadProducts().catch(err => {
+  loadProducts().catch(function(err) {
     showStatus('Error al cargar: ' + err.message, 'err');
     setLoading(false);
   });

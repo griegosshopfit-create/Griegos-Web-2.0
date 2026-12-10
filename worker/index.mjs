@@ -5,128 +5,16 @@ import { withCors, preflight } from './cors.mjs';
 const GITHUB_REPO = 'griegosshopfit-create/Griegos-Web-2.0';
 const GITHUB_FILE = 'data/products.js';
 
-const ADMIN_HTML =
-'<!DOCTYPE html>' +
-'<html lang="es">' +
-'<head>' +
-'<meta charset="UTF-8">' +
-'<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
-'<title>GRIEGOS Admin - Editar Productos</title>' +
-'<style>' +
-'  * { box-sizing: border-box; margin: 0; padding: 0; }' +
-'  body { font-family: system-ui, -apple-system, sans-serif; background: #0b0c10; color: #fff; padding: 20px; }' +
-'  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #c0392b; }' +
-'  h1 { font-size: 1.5rem; letter-spacing: 2px; text-transform: uppercase; }' +
-'  .btn { background: #c0392b; color: #fff; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: 600; }' +
-'  .btn:hover { background: #e74c3c; }' +
-'  .btn:disabled { opacity: 0.5; cursor: not-allowed; }' +
-'  .status { margin: 10px 0; padding: 10px; border-radius: 4px; display: none; }' +
-'  .status.ok { background: #1e7d3a; color: #fff; border: 1px solid #27ae60; }' +
-'  .status.err { background: #922b21; color: #fff; border: 1px solid #c0392b; }' +
-'  table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #1a1b21; }' +
-'  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #2a2b33; }' +
-'  th { background: #16171c; color: #aaa; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }' +
-'  input[type=number] { width: 100px; padding: 6px; background: #0b0c10; border: 1px solid #3a3b45; color: #fff; border-radius: 3px; }' +
-'  input[type=number]:focus { outline: none; border-color: #c0392b; }' +
-'  .count { margin-bottom: 10px; color: #aaa; }' +
-'  .hint { margin-top: 10px; color: #888; font-size: 0.85rem; }' +
-'  .loading { display: none; color: #c0392b; font-weight: bold; margin: 10px 0; }' +
-'</style>' +
-'</head>' +
-'<body>' +
-'  <header>' +
-'    <h1>GRIEGOS Admin</h1>' +
-'    <div>' +
-'      <span style="color:#888;margin-right:15px;">Productos: <span id="count">0</span></span>' +
-'      <button class="btn" id="saveBtn">Guardar en GitHub</button>' +
-'    </div>' +
-'  </header>' +
-'  <div id="status" class="status"></div>' +
-'  <div class="loading" id="loading">Guardando en GitHub...</div>' +
-'  <div class="hint">Edita los precios directamente. Al guardar, se actualiza <code>data/products.js</code> en GitHub y Pages se redeploya automáticamente.</div>' +
-'  <table>' +
-'    <thead>' +
-'      <tr>' +
-'        <th>ID</th>' +
-'        <th>Nombre</th>' +
-'        <th>Categoría</th>' +
-'        <th>Precio (USD)</th>' +
-'      </tr>' +
-'    </thead>' +
-'    <tbody id="tbody"></tbody>' +
-'  </table>' +
-'  <script>' +
-'    (() => {' +
-'      "use strict";' +
-'      const API_BASE = "";' +
-'      const tbody = document.getElementById("tbody");' +
-'      const countEl = document.getElementById("count");' +
-'      const saveBtn = document.getElementById("saveBtn");' +
-'      const statusEl = document.getElementById("status");' +
-'      const loadingEl = document.getElementById("loading");' +
-'      let products = [];' +
-'      function showStatus(msg, type) {' +
-'        statusEl.textContent = msg;' +
-'        statusEl.className = "status " + type;' +
-'        statusEl.style.display = "block";' +
-'        setTimeout(() => { statusEl.style.display = "none"; }, 5000);' +
-'      }' +
-'      function setLoading(loading) {' +
-'        loadingEl.style.display = loading ? "block" : "none";' +
-'        saveBtn.disabled = loading;' +
-'      }' +
-'      async function loadProducts() {' +
-'        const res = await fetch(API_BASE + "/api/products");' +
-'        if (!res.ok) throw new Error("No se pudieron cargar productos: " + res.status);' +
-'        const data = await res.json();' +
-'        products = data.products || [];' +
-'        countEl.textContent = products.length;' +
-'        render();' +
-'      }' +
-'      function render() {' +
-'        tbody.innerHTML = "";' +
-'        products.forEach((p, i) => {' +
-'          const tr = document.createElement("tr");' +
-'          tr.innerHTML = "<td style=\\"font-family:monospace;font-size:0.8rem;">" + p.id + "</td>" + "<td>" + p.name + "</td>" + "<td>" + (p.categoryLabel || p.category) + "</td>" + "<td><input type=\"number\" data-idx=\"" + i + "\" value=\"" + p.price + "\" min=\"0.01\" step=\"0.01\"></td>";' +
-'          tbody.appendChild(tr);' +
-'        });' +
-'        tbody.querySelectorAll("input[data-idx]").forEach(input => {' +
-'          input.addEventListener("change", (e) => {' +
-'            const idx = Number(e.target.dataset.idx);' +
-'            const val = Number(e.target.value);' +
-'            if (!isNaN(val) && val > 0) products[idx].price = val;' +
-'          });' +
-'        });' +
-'      }' +
-'      async function save() {' +
-'        setLoading(true);' +
-'        try {' +
-'          const res = await fetch(API_BASE + "/api/admin/products", {' +
-'            method: "PUT",' +
-'            headers: { "Content-Type": "application/json" },' +
-'            body: JSON.stringify({ products })' +
-'          });' +
-'          if (!res.ok) {' +
-'            const txt = await res.text().catch(() => "");' +
-'            throw new Error("Error " + res.status + ": " + txt);' +
-'          }' +
-'          const result = await res.json();' +
-'          showStatus(result.message || "Guardado en GitHub. Pages se redeployará.", "ok");' +
-'        } catch (e) {' +
-'          showStatus("Error: " + e.message, "err");' +
-'        } finally {' +
-'          setLoading(false);' +
-'        }' +
-'      }' +
-'      saveBtn.addEventListener("click", save);' +
-'      loadProducts().catch(err => {' +
-'        showStatus("Error al cargar: " + err.message, "err");' +
-'        setLoading(false);' +
-'      });' +
-'    })();' +
-'  </script>' +
-'</body>' +
-'</html>';
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  }
+});
+const error = (message, status) => json({ error: message }, status);
+const now = () => new Date().toISOString();
 
 function toBase64(str) {
   return btoa(unescape(encodeURIComponent(str)));
@@ -193,25 +81,6 @@ async function updateProductsOnGitHub(request, env) {
   return json({ ok: true, message: 'products.js actualizado en GitHub. Pages se redeployará automáticamente.' });
 }
 
-const json = (body, status = 200) => new Response(JSON.stringify(body), {
-  status,
-  headers: {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff'
-  }
-});
-const error = (message, status) => json({ error: message }, status);
-const now = () => new Date().toISOString();
-
-async function publishedDocument(env, key) {
-  if (!env.DB) throw Object.assign(new Error('Base de datos sin configurar.'), { status: 503 });
-  const row = await env.DB.prepare('SELECT published_json,version,published_at FROM site_documents WHERE key = ?')
-    .bind(key).first();
-  if (!row?.published_json) throw Object.assign(new Error('Documento no publicado.'), { status: 404 });
-  return { value: JSON.parse(row.published_json), version: row.version, publishedAt: row.published_at };
-}
-
 async function readJSON(request) {
   if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))
     throw Object.assign(new Error('Usa application/json.'), { status: 415 });
@@ -238,21 +107,18 @@ async function readJSON(request) {
   catch { throw Object.assign(new Error('JSON inválido.'), { status: 400 }); }
 }
 
+async function publishedDocument(env, key) {
+  if (!env.DB) throw Object.assign(new Error('Base de datos sin configurar.'), { status: 503 });
+  const row = await env.DB.prepare('SELECT published_json,version,published_at FROM site_documents WHERE key = ?')
+    .bind(key).first();
+  if (!row?.published_json) throw Object.assign(new Error('Documento no publicado.'), { status: 404 });
+  return { value: JSON.parse(row.published_json), version: row.version, publishedAt: row.published_at };
+}
+
 async function route(request, env) {
   const path = new URL(request.url).pathname;
   if (request.method === 'OPTIONS' && path.startsWith('/api/')) return preflight(request);
   if (path === '/api/health') return withCors(json({ status: 'ok' }), request);
-  if (path === '/admin' || path === '/admin/index.html' || path.startsWith('/admin/')) {
-    const headers = new Headers({
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff'
-    });
-    const origin = request.headers.get('Origin');
-    if (origin) headers.set('Access-Control-Allow-Origin', origin);
-    headers.set('Access-Control-Allow-Credentials', 'true');
-    return new Response(ADMIN_HTML, { status: 200, headers });
-  }
   if (path === '/api/admin/products' && request.method === 'PUT') {
     return withCors(await updateProductsOnGitHub(request, env), request);
   }
