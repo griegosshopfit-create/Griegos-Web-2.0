@@ -7,7 +7,7 @@ window.GRIEGOS_PRODUCTS = [
     "categoryLabel": "Suplementos",
     "subcategory": "creatinas",
     "subcategoryLabel": "Creatinas",
-    "price": 30,
+    "price": 36,
     "image": "../assets/products/suplements/creatina-micronizada-optimum-nutrition-300-g.webp",
     "description": "Creatina micronizada Optimum Nutrition. Presentación de 300 g y 60 servicios.",
     "featured": false,
